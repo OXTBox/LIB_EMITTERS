@@ -40,7 +40,7 @@ local sPower, sTab, sLoop, sPaused, sSlow, sLastMS, sT, sFrames, sFpsAt, sFps
 local sUserFolder, sLocks, sSnapA, sSnapB, sShowing, sPopupFor, sCmdOn, sHelpOn
 local sCasterX, sDummyHome, sDummyX, sDummyMode, sDummyKick, sDummyRecoil, sFloorY
 local sCasterA, sCasterPose, sPoseUntil, sCastAt, sCastTo, sCastHeld, sHeld, sSpaceDown
-local sLoopWait, sStepOnce, sGridPts, sFloorPts, sBent, sEscMS, sBudgetAt, sDistance, sBuilt
+local sLoopWait, sStepOnce, sGridPts, sFloorPts, sBent, sEscMS, sBudgetAt, sDistance, sBuilt, sAboutAt
 
 -------------------------------------------------------------------- open and close
 
@@ -90,6 +90,9 @@ on openCard
       case "Duel"
          Duel.Open
          Ed.StartTick
+         break
+      case "About"
+         put the milliseconds into sAboutAt
          break
    end switch
    pass openCard
@@ -593,9 +596,12 @@ command Ed.BuildOtherCards
    Duel.Build
    go card "About"
    set the backgroundColor of this card to kBg
-   put Ed.Label("AboutText", Ed.AboutText(), "40,30,1160,690", empty, kText) into tF
+   put Ed.Label("AboutText", Ed.AboutText(), "40,30,1160,640", empty, kText) into tF
    set the textSize of tF to 13
    set the dontWrap of tF to false
+   -- the way back: this button, a click anywhere, or Escape (owner, 12 Dec)
+   put Ed.Button("Btn_Return", "Click to Return  (or Escape)", "480,660,720,692", empty) into tF
+   set the textSize of tF to 13
 end Ed.BuildOtherCards
 
 function Ed.AboutText
@@ -616,7 +622,7 @@ function Ed.AboutText
 end Ed.AboutText
 
 function Ed.HelpText
-   return "KEYS" & cr & cr & "Space        fire (hold: beams last, balls charge)" & cr & "Enter        loop on / off" & cr & ".            one frame (when paused)" & cr & "1 - 9        pick a power" & cr & "M / shift-M  mutate a little / a lot" & cr & "D            new seed" & cr & "A / B        keep this version as A / B" & cr & "Tab          next tab" & cr & "Escape       pause" & cr & "`            command line" & cr & "H            this help" & cr & cr & "Click the stage to fire at a spot." & cr & "Click a row's name: back to the element / form value."
+   return "KEYS" & cr & cr & "Space        fire (hold: beams last, balls charge)" & cr & "Enter        loop on / off" & cr & ".            one frame (when paused)" & cr & "1 - 9        pick a power" & cr & "M / shift-M  mutate a little / a lot" & cr & "D            new seed" & cr & "A / B        keep this version as A / B" & cr & "Tab          next tab" & cr & "Escape       pause" & cr & "`            command line" & cr & "H            this help (a click here closes it)" & cr & cr & "Click the stage to fire at a spot." & cr & "Click a row's name: back to the element / form value."
 end Ed.HelpText
 
 -------------------------------------------------------------------- showing a power
@@ -1010,7 +1016,10 @@ on escapeKey
       Duel.TogglePause
       exit escapeKey
    end if
-   if the short name of this card is not "Editor" then pass escapeKey
+   if the short name of this card is not "Editor" then
+      Ed.Return
+      exit escapeKey
+   end if
    put not (sPaused is true) into sPaused
    set the visible of field "PauseNote" to sPaused
    if sPaused then
@@ -1019,6 +1028,17 @@ on escapeKey
       Ed.Status "Going on."
    end if
 end escapeKey
+
+-- back to the editor from About (or any card that is neither the editor nor the duel)
+command Ed.Return
+   go card "Editor"
+   Ed.Status "Back in the editor."
+end Ed.Return
+
+-- an arrow key no script takes flips to the next card: keep it to fields (moving the cursor, the list)
+on arrowKey pKey
+   if word 1 of the name of the target is "field" then pass arrowKey
+end arrowKey
 
 command Ed.ToggleLoop
    put not (sLoop is true) into sLoop
@@ -1048,7 +1068,12 @@ on mouseUp pButton
       Duel.Click tName
       exit mouseUp
    end if
-   if the short name of this card is not "Editor" then pass mouseUp
+   if the short name of this card is not "Editor" then
+      -- the click that opened About is not the one that closes it
+      if sAboutAt is a number and the milliseconds - sAboutAt < 300 then exit mouseUp
+      Ed.Return
+      exit mouseUp
+   end if
    if tName begins with "Menu_" then
       Ed.Menu char 6 to -1 of tName
       exit mouseUp
@@ -1081,6 +1106,10 @@ on mouseUp pButton
       exit mouseUp
    end if
    switch tName
+      case "Help"
+         put false into sHelpOn
+         set the visible of field "Help" to false
+         break
       case "PowerList"
          Ed.Select the selectedText of the target
          break
