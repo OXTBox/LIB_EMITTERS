@@ -35,14 +35,12 @@ constant kGrid = "26,32,46"
 constant kFloor = "90,96,120"
 constant kPrompt = "0,230,255"
 constant kGlaze = "255,70,220"
-constant kMenuText = "20,20,24"
-constant kMenuFace = "196,200,208"
 
 local sPower, sTab, sLoop, sPaused, sSlow, sLastMS, sT, sFrames, sFpsAt, sFps
 local sUserFolder, sLocks, sSnapA, sSnapB, sShowing, sPopupFor, sCmdOn, sHelpOn
 local sCasterX, sDummyHome, sDummyX, sDummyMode, sDummyKick, sDummyRecoil, sFloorY
 local sCasterA, sCasterPose, sPoseUntil, sCastAt, sCastTo, sCastHeld, sHeld, sSpaceDown
-local sLoopWait, sStepOnce, sGridPts, sFloorPts, sBent, sEscMS, sBudgetAt, sDistance, sBuilt
+local sLoopWait, sStepOnce, sGridPts, sFloorPts, sBent, sEscMS, sBudgetAt, sDistance, sBuilt, sAboutAt
 
 -------------------------------------------------------------------- open and close
 
@@ -92,6 +90,9 @@ on openCard
       case "Duel"
          Duel.Open
          Ed.StartTick
+         break
+      case "About"
+         put the milliseconds into sAboutAt
          break
    end switch
    pass openCard
@@ -279,8 +280,10 @@ command Ed.Build
    repeat for each item tName in "Power,Element,Form,View,Help"
       put Ed.Make("graphic", "Menu_" & tName, tX & ",2," & (tX + 70) & ",22") into tG
       set the style of tG to "rectangle"
-      set the opaque of tG to false
-      set the filled of tG to false
+      -- filled in the bar's own colour: a see-through graphic never gets the click (it goes to the bar behind)
+      set the opaque of tG to true
+      set the filled of tG to true
+      set the backgroundColor of tG to "10,14,12"
       set the lineSize of tG to 0
       set the showName of tG to true
       set the label of tG to tName
@@ -295,8 +298,7 @@ command Ed.Build
    create button "EdPopup"
    set the style of it to "menu"
    set the menuMode of it to "popup"
-   set the textColor of it to kMenuText
-   set the backgroundColor of it to kMenuFace
+   set the backgroundColor of it to empty
    set the visible of it to false
    -- left: the powers
    get Ed.Label("PowersTitle", "POWERS", "8,30,228,48", empty, kAccent)
@@ -594,9 +596,12 @@ command Ed.BuildOtherCards
    Duel.Build
    go card "About"
    set the backgroundColor of this card to kBg
-   put Ed.Label("AboutText", Ed.AboutText(), "40,30,1160,690", empty, kText) into tF
+   put Ed.Label("AboutText", Ed.AboutText(), "40,30,1160,640", empty, kText) into tF
    set the textSize of tF to 13
    set the dontWrap of tF to false
+   -- the way back: this button, a click anywhere, or Escape (owner, 12 Dec)
+   put Ed.Button("Btn_Return", "Click to Return  (or Escape)", "480,660,720,692", empty) into tF
+   set the textSize of tF to 13
 end Ed.BuildOtherCards
 
 function Ed.AboutText
@@ -617,7 +622,7 @@ function Ed.AboutText
 end Ed.AboutText
 
 function Ed.HelpText
-   return "KEYS" & cr & cr & "Space        fire (hold: beams last, balls charge)" & cr & "Enter        loop on / off" & cr & ".            one frame (when paused)" & cr & "1 - 9        pick a power" & cr & "M / shift-M  mutate a little / a lot" & cr & "D            new seed" & cr & "A / B        keep this version as A / B" & cr & "Tab          next tab" & cr & "Escape       pause" & cr & "`            command line" & cr & "H            this help" & cr & cr & "Click the stage to fire at a spot." & cr & "Click a row's name: back to the element / form value."
+   return "KEYS" & cr & cr & "Space        fire (hold: beams last, balls charge)" & cr & "Enter        loop on / off" & cr & ".            one frame (when paused)" & cr & "1 - 9        pick a power" & cr & "M / shift-M  mutate a little / a lot" & cr & "D            new seed" & cr & "A / B        keep this version as A / B" & cr & "Tab          next tab" & cr & "Escape       pause" & cr & "`            command line" & cr & "H            this help (a click here closes it)" & cr & cr & "Click the stage to fire at a spot." & cr & "Click a row's name: back to the element / form value."
 end Ed.HelpText
 
 -------------------------------------------------------------------- showing a power
@@ -1011,7 +1016,10 @@ on escapeKey
       Duel.TogglePause
       exit escapeKey
    end if
-   if the short name of this card is not "Editor" then pass escapeKey
+   if the short name of this card is not "Editor" then
+      Ed.Return
+      exit escapeKey
+   end if
    put not (sPaused is true) into sPaused
    set the visible of field "PauseNote" to sPaused
    if sPaused then
@@ -1020,6 +1028,17 @@ on escapeKey
       Ed.Status "Going on."
    end if
 end escapeKey
+
+-- back to the editor from About (or any card that is neither the editor nor the duel)
+command Ed.Return
+   go card "Editor"
+   Ed.Status "Back in the editor."
+end Ed.Return
+
+-- an arrow key no script takes flips to the next card: keep it to fields (moving the cursor, the list)
+on arrowKey pKey
+   if word 1 of the name of the target is "field" then pass arrowKey
+end arrowKey
 
 command Ed.ToggleLoop
    put not (sLoop is true) into sLoop
@@ -1049,7 +1068,12 @@ on mouseUp pButton
       Duel.Click tName
       exit mouseUp
    end if
-   if the short name of this card is not "Editor" then pass mouseUp
+   if the short name of this card is not "Editor" then
+      -- the click that opened About is not the one that closes it
+      if sAboutAt is a number and the milliseconds - sAboutAt < 300 then exit mouseUp
+      Ed.Return
+      exit mouseUp
+   end if
    if tName begins with "Menu_" then
       Ed.Menu char 6 to -1 of tName
       exit mouseUp
@@ -1082,6 +1106,10 @@ on mouseUp pButton
       exit mouseUp
    end if
    switch tName
+      case "Help"
+         put false into sHelpOn
+         set the visible of field "Help" to false
+         break
       case "PowerList"
          Ed.Select the selectedText of the target
          break
@@ -1247,9 +1275,22 @@ end menuPick
 
 -------------------------------------------------------------------- menus and pickers
 
+-- a popup menu's text: white in OXT-Beyond, black in LiveCode (owner, 12 Dec 2026; its background is not ours).
+-- Asked just before every popup command, so a built app gets the colour of the engine it runs in.
+function Ed.MenuInk
+   local tErr
+   try
+      if the version contains "Beyond" then return "255,255,255"
+   catch tErr
+      -- the Python window has no "the version"
+   end try
+   return "0,0,0"
+end Ed.MenuInk
+
 command Ed.Popup pFor, pItems
    put pFor into sPopupFor
    set the text of button "EdPopup" to pItems
+   set the foregroundColor of button "EdPopup" to Ed.MenuInk()
    popup button "EdPopup" at the mouseLoc
 end Ed.Popup
 
