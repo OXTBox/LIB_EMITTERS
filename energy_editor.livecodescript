@@ -46,7 +46,7 @@ local sLoopWait, sStepOnce, sGridPts, sFloorPts, sBent, sEscMS, sBudgetAt, sDist
 
 on preOpenStack
    local tLib
-   set the title of me to "FOR OWNER | Space fires, 1-9 picks a power, H for help"
+   set the title of me to "Energy Editor | Space fires, 1-9 picks a power, H for help"
    set the rect of me to 200, 32, 200 + kW, 32 + kH
    set the backgroundColor of me to kBg
    put Ed.Folder() & "/livecode/lib_emitters.livecodescript" into tLib
@@ -607,7 +607,7 @@ end Ed.BuildOtherCards
 function Ed.AboutText
    local tT
    put "Sunday, November 22, 2026" & cr after tT
-   put "Stack name: energy_editor    Title: FOR OWNER | Space fires, 1-9 picks a power, H for help" & cr & cr after tT
+   put "Stack name: energy_editor    Part of LIB_EMITTERS, free software (GPL 3)" & cr & cr after tT
    put "BUILT TO: try energy weapons drawn as lines made of math (lightning, fire, plasma, photon, sound and heat) on two stick figures, and tune every number of a power: its look, its shape, its vector ball, its motion, its dots, how it bends the lines around it, what it does to the target, and its cost and cooldown." & cr & cr after tT
    put "HOW:" & cr after tT
    put "  - Pick a power on the left (or keys 1-9). Space fires it at the GLAZE dummy; hold Space for beams and to charge balls." & cr after tT
@@ -617,7 +617,7 @@ function Ed.AboutText
    put "  - M mutates the unlocked numbers, D gives a new seed (a new shape, same numbers), A / B keep two versions to compare." & cr after tT
    put "  - Save writes the power to your Data folder (Emitters/Powers); Revert reads it back." & cr after tT
    put "  - Escape pauses (period then steps one frame); backquote opens a command line; H shows the keys." & cr & cr after tT
-   put "REPORT: was it fun, which powers look right, which look wrong? Write it in LIB_LLMIN/LIB_GAMES/GAME_NOTES.txt (or tell Claude). Nothing else is watching this window." after tT
+   put "TELL US: was it fun, which powers look right, which look wrong? https://github.com/OXTBox/LIB_EMITTERS/issues" after tT
    return tT
 end Ed.AboutText
 
