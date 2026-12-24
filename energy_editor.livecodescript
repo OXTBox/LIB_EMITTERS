@@ -308,7 +308,7 @@ command Ed.Build
    set the lockText of tF to true
    set the dontWrap of tF to true
    set the vScrollbar of tF to true
-   set the hiliteColor of tF to "60,100,160"
+   set the hiliteColor of tF to kAccent
    get Ed.Button("Btn_New", "New", "8,528,78,550")
    get Ed.Button("Btn_Copy", "Copy", "82,528,152,550")
    get Ed.Button("Btn_Delete", "Delete", "156,528,228,550")
