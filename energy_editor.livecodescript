@@ -8,10 +8,11 @@ script "energy_editor"
 ##
 ## KEYS   Space fire (hold: beams last, balls charge)   Enter loop   . one frame (paused)
 ##        1-9 pick a power   M mutate (shift: big)   D new seed   A / B snapshots   Tab next tab
-##        H help   Escape pause   ` command line
+##        Up / Down in the list pick a power   H help   Escape pause   F4 or ` console
 ## MOUSE  click the stage = fire at that spot; click a row's name = back to the element/form value
 ## NEEDS  livecode/lib_emitters.livecodescript (beside this file); LIB_DATA if found (saves go to
 ##        Documents/Data/Emitters/Powers), else LIB_EMITTERS/powers/user
+##        For the console LIB_ig3d, for Help > AI port LIB_MCP, both beside LIB_EMITTERS; without them the editor says so
 ## ENGINE plain LiveCode graphics on a card: NOT Vibecode3D (Engine 1), NOT xRay (Engine 2)
 ######################################################################################
 
@@ -35,9 +36,10 @@ constant kGrid = "26,32,46"
 constant kFloor = "90,96,120"
 constant kPrompt = "0,230,255"
 constant kGlaze = "255,70,220"
+constant kPort = 8773        -- LIB_PORTS/ports.tsv
 
 local sPower, sTab, sLoop, sPaused, sSlow, sLastMS, sT, sFrames, sFpsAt, sFps
-local sUserFolder, sLocks, sSnapA, sSnapB, sShowing, sPopupFor, sCmdOn, sHelpOn
+local sUserFolder, sLocks, sSnapA, sSnapB, sShowing, sPopupFor, sHelpOn, sPortMine, sConReady, sConDrag
 local sCasterX, sDummyHome, sDummyX, sDummyMode, sDummyKick, sDummyRecoil, sFloorY
 local sCasterA, sCasterPose, sPoseUntil, sCastAt, sCastTo, sCastHeld, sHeld, sSpaceDown
 local sLoopWait, sStepOnce, sGridPts, sFloorPts, sBent, sEscMS, sBudgetAt, sDistance, sBuilt, sAboutAt
@@ -73,6 +75,14 @@ on closeStackRequest
    set the destroyStack of me to true
    close stack (the mainStack of me)
 end closeStackRequest
+
+-- however it closes: the port this editor opened, and the console's own words
+on closeStack
+   if the short name of the owner of the target is not the short name of me then pass closeStack
+   Ed.PortStop
+   Ed.ConsoleWords false
+   pass closeStack
+end closeStack
 
 on openCard
    switch the short name of the target
@@ -314,9 +324,6 @@ command Ed.Build
    get Ed.Button("Btn_Delete", "Delete", "156,528,228,550")
    get Ed.Button("Btn_Rename", "Rename", "8,556,110,578")
    get Ed.Button("Btn_Save", "Save", "114,556,228,578")
-   put Ed.Make("field", "CmdLine", "8,612,228,634") into tF
-   set the visible of tF to false
-   set the toolTip of tF to "command line: type xTalk, press Return (backquote hides it)"
    -- the stage
    Ed.BuildStage
    -- under the stage
@@ -371,6 +378,7 @@ command Ed.Build
    put Ed.Label("PauseNote", "PAUSED   Escape goes on   . steps one frame", (kStageL + 160) & comma & (kStageT + 8) & comma & (kStageL + 480) & comma & (kStageT + 26), empty, kInk) into tF
    set the textAlign of tF to "center"
    set the visible of tF to false
+   Ed.BuildConsole
    Ed.BuildOtherCards
    go card "Editor"
    unlock messages
@@ -617,13 +625,14 @@ function Ed.AboutText
    put "  - COST / COOLDOWN / CAST sit in the green strip; the cost table under the stage lists every power." & cr after tT
    put "  - M mutates the unlocked numbers, D gives a new seed (a new shape, same numbers), A / B keep two versions to compare." & cr after tT
    put "  - Save writes the power to your Data folder (Emitters/Powers); Revert reads it back." & cr after tT
-   put "  - Escape pauses (period then steps one frame); backquote opens a command line; H shows the keys." & cr & cr after tT
+   put "  - Escape pauses (period then steps one frame); H shows the keys." & cr after tT
+   put "  - F4 (or View > Console) opens a line to type xTalk in: Power. and Tab lists the calls. Help > AI port lets an AI on this computer do the same." & cr & cr after tT
    put "TELL US: was it fun, which powers look right, which look wrong? https://github.com/OXTBox/LIB_EMITTERS/issues" after tT
    return tT
 end Ed.AboutText
 
 function Ed.HelpText
-   return "KEYS" & cr & cr & "Space        fire (hold: beams last, balls charge)" & cr & "Enter        loop on / off" & cr & ".            one frame (when paused)" & cr & "1 - 9        pick a power" & cr & "M / shift-M  mutate a little / a lot" & cr & "D            new seed" & cr & "A / B        keep this version as A / B" & cr & "Tab          next tab" & cr & "Escape       pause" & cr & "`            command line" & cr & "H            this help (a click here closes it)" & cr & cr & "Click the stage to fire at a spot." & cr & "Click a row's name: back to the element / form value."
+   return "KEYS" & cr & cr & "Space        fire (hold: beams last, balls charge)" & cr & "Enter        loop on / off" & cr & ".            one frame (when paused)" & cr & "1 - 9        pick a power (Up / Down in the list too)" & cr & "M / shift-M  mutate a little / a lot" & cr & "D            new seed" & cr & "A / B        keep this version as A / B" & cr & "Tab          next tab" & cr & "Escape       pause" & cr & "F4 or `      console" & cr & "H            this help (a click here closes it)" & cr & cr & "Click the stage to fire at a spot." & cr & "Click a row's name: back to the element / form value."
 end Ed.HelpText
 
 -------------------------------------------------------------------- showing a power
@@ -673,7 +682,7 @@ command Ed.ShowPower
 end Ed.ShowPower
 
 command Ed.ShowKey pKey
-   local tInfo, tKind, tMin, tMax, tV, tObj
+   local tInfo, tKind, tMin, tMax, tV, tLocked
    put Emit.KeyInfo(pKey) into tInfo
    set the itemDel to tab
    put item 2 of tInfo into tKind
@@ -683,7 +692,11 @@ command Ed.ShowKey pKey
    put Power.Get(sPower, pKey) into tV
    if there is a field ("N_" & pKey) then set the text of field ("N_" & pKey) to tV
    if there is a scrollbar ("S_" & pKey) and tMax > tMin then
+      -- moved by the script, not by the user: its scrollbarDrag would write a rounded value into the power
+      put the lockMessages into tLocked
+      lock messages
       set the thumbPosition of scrollbar ("S_" & pKey) to round((tV - tMin) / (tMax - tMin) * 1000)
+      set the lockMessages to tLocked
    end if
    if there is a graphic ("W_" & pKey) then set the backgroundColor of graphic ("W_" & pKey) to Emit.RGB(tV)
    if there is a button ("B_" & pKey) then set the label of button ("B_" & pKey) to tV
@@ -941,6 +954,12 @@ function Ed.Typing
    return false
 end Ed.Typing
 
+-- F4: the console, as in the games
+on functionKey pKey
+   if pKey is not 4 or the short name of this card is not "Editor" then pass functionKey
+   Ed.Console
+end functionKey
+
 on keyDown pKey
    if Ed.Typing() then pass keyDown
    if the short name of this card is not "Editor" then pass keyDown
@@ -977,7 +996,7 @@ on keyDown pKey
          set the visible of field "Help" to sHelpOn
          break
       case "`"
-         Ed.ToggleCmd
+         Ed.Console
          break
       default
          if pKey is an integer and pKey >= 1 and pKey <= 9 then
@@ -1013,6 +1032,12 @@ on escapeKey
    -- debounced: one press, one change
    if sEscMS is a number and the milliseconds - sEscMS < 300 then exit escapeKey
    put the milliseconds into sEscMS
+   -- in the console: Escape only gives the keys back to the editor
+   if Ed.ConsoleTyping() then
+      focus on nothing
+      Ed.Status "The keys are the editor's again. F4 hides the console."
+      exit escapeKey
+   end if
    if the short name of this card is "Duel" then
       Duel.TogglePause
       exit escapeKey
@@ -1038,8 +1063,31 @@ end Ed.Return
 
 -- an arrow key no script takes flips to the next card: keep it to fields (moving the cursor, the list)
 on arrowKey pKey
-   if word 1 of the name of the target is "field" then pass arrowKey
+   if word 1 of the name of the target is not "field" then exit arrowKey
+   if the short name of the target is "PowerList" and pKey is among the items of "up,down" then Ed.PickSoon
+   pass arrowKey
 end arrowKey
+
+-- the list moves its lit line first (the arrow's own action), then the editor follows it.
+-- Only one waits at a time: a held key does not pile them up
+command Ed.PickSoon
+   local tL
+   repeat for each line tL in the pendingMessages
+      if item 3 of tL is "Ed.PickLit" then cancel item 1 of tL
+   end repeat
+   send "Ed.PickLit" to me in 3 milliseconds
+end Ed.PickSoon
+
+on Ed.PickLit
+   local tOld, tName
+   put the defaultStack into tOld
+   set the defaultStack to the short name of me
+   if the short name of this card is "Editor" then
+      put line (the hilitedLine of field "PowerList") of the text of field "PowerList" into tName
+      if tName is not empty and tName is not sPower then Ed.Select tName
+   end if
+   set the defaultStack to tOld
+end Ed.PickLit
 
 command Ed.ToggleLoop
    put not (sLoop is true) into sLoop
@@ -1050,21 +1098,283 @@ command Ed.ToggleLoop
    end if
 end Ed.ToggleLoop
 
-command Ed.ToggleCmd
-   put not (sCmdOn is true) into sCmdOn
-   set the visible of field "CmdLine" to sCmdOn
-   if sCmdOn then
-      focus on field "CmdLine"
+-------------------------------------------------------------------- the console (LIB_ig3d's lib_console)
+
+-- one group: a bar to drag it by, a close button, the answers, the line. Over the cost table until dragged
+command Ed.BuildConsole
+   local tG, tF, tL, tT, tR
+   put kStageL into tL
+   put 506 into tT
+   put kStageL + kStageW into tR
+   create group "Console"
+   set the margins of it to 0
+   set the showBorder of it to false
+   put Ed.Make("graphic", "ConBar", tL & comma & tT & comma & tR & comma & (tT + 19), "Console") into tG
+   set the style of tG to "rectangle"
+   set the opaque of tG to true
+   set the filled of tG to true
+   set the backgroundColor of tG to "40,90,55"
+   set the lineSize of tG to 0
+   set the showName of tG to true
+   set the label of tG to "CONSOLE     drag it here     F4 hides it"
+   set the textSize of tG to 11
+   set the textColor of tG to "200,255,200"
+   set the foregroundColor of tG to "200,255,200"
+   put Ed.Button("ConClose", "X", (tR - 22) & comma & tT & comma & tR & comma & (tT + 19), "Console") into tF
+   set the backgroundColor of tF to "40,90,55"
+   set the traversalOn of tF to false
+   set the toolTip of tF to "Close the console (F4)"
+   put Ed.Make("field", "ConOut", tL & comma & (tT + 19) & comma & tR & comma & (tT + 114), "Console") into tF
+   set the lockText of tF to true
+   set the traversalOn of tF to false
+   set the vScrollbar of tF to true
+   set the backgroundColor of tF to "8,20,12"
+   set the textColor of tF to kInk
+   set the textFont of tF to "Courier New"
+   put Ed.Make("field", "ConIn", tL & comma & (tT + 114) & comma & tR & comma & (tT + 138), "Console") into tF
+   set the dontWrap of tF to true
+   set the backgroundColor of tF to "10,26,14"
+   set the textColor of tF to kInk
+   set the textFont of tF to "Courier New"
+   set the textSize of tF to 12
+   set the lockLoc of group "Console" to true
+   set the visible of group "Console" to false
+end Ed.BuildConsole
+
+function Ed.ConsoleShown
+   return the visible of group "Console" of card "Editor" of me
+end Ed.ConsoleShown
+
+-- true while the console's line has the keyboard
+function Ed.ConsoleTyping
+   local tErr
+   if sConReady is not true then return false
+   try
+      return Con.Typing()
+   catch tErr
+      return false
+   end try
+end Ed.ConsoleTyping
+
+-- pShow empty: shown / hidden
+command Ed.Console pShow
+   local tWhy, tIn
+   if pShow is empty then put not Ed.ConsoleShown() into pShow
+   if pShow then
+      put Ed.ConsoleReady() into tWhy
+      if tWhy is not empty then
+         Ed.Status tWhy
+         exit Ed.Console
+      end if
+   end if
+   Ed.ConsoleWords pShow
+   set the visible of group "Console" of card "Editor" of me to pShow
+   if pShow then
+      set the layer of group "Console" of card "Editor" of me to top
+      put the long id of field "ConIn" of card "Editor" of me into tIn
+      Con.Refocus tIn
    else
       focus on nothing
    end if
-end Ed.ToggleCmd
+end Ed.Console
+
+-- the libraries and the line's keys, the first time; empty, or why there is no console
+function Ed.ConsoleReady
+   local tLib, tErr, tIn
+   if sConReady is true then return empty
+   put Ed.Projects() & "/LIB_ig3d/livecode/lib_console.livecodescript" into tLib
+   try
+      if "LibConsole" is not among the lines of the stacksInUse then
+         if there is not a file tLib then return "The console needs LIB_ig3d in the folder beside LIB_EMITTERS: https://github.com/OXTBox/LIB_ig3d"
+         start using stack tLib
+      end if
+      -- it also loads the 3D engine's words, which a download may not have: ours come after (Ed.ConsoleWords)
+      Con.Load
+      put the long id of field "ConIn" of card "Editor" of me into tIn
+      Con.Attach tIn, the long id of field "ConOut" of card "Editor" of me, the long id of me
+      set the text of field "ConOut" of card "Editor" of me to "Type Power. and press Tab for its calls; Return runs the line; Up / Down: lines before; help: the groups." & cr & "Escape gives the keys back to the editor. Try:  Ed.Fire"
+   catch tErr
+      return "No console:" && line 1 of tErr
+   end try
+   put true into sConReady
+   return empty
+end Ed.ConsoleReady
+
+-- the word list is one for the whole program: ours while our console is open, then the 3D engine's again
+command Ed.ConsoleWords pOurs
+   local tErr
+   if sConReady is not true then exit Ed.ConsoleWords
+   try
+      if pOurs then
+         Suggest.Load Ed.Folder() & "/powers/console_words.txt"
+         if the result is not empty then
+            Ed.Status "Console:" && the result
+         end if
+      else
+         Suggest.Load
+      end if
+   catch tErr
+      -- no word list: the console still runs what is typed
+   end try
+end Ed.ConsoleWords
+
+-- a console line runs here, so the editor's own handlers and values can be reached
+on Con.DoHere pGlobals, pCode, pIsValue
+   local tAnswer
+   set the defaultStack to the short name of me
+   if pIsValue then
+      do pGlobals & cr & "put (" & pCode & ") into tAnswer"
+      return tAnswer
+   end if
+   do pGlobals & cr & pCode
+   -- the editor's own commands give nothing back: what is left in the result is some inner call's
+   if word 1 of pCode begins with "Ed." then return empty
+   return the result
+end Con.DoHere
+
+-- dragged by its bar, never out of the window
+on mouseDown pButton
+   if the short name of the target is not "ConBar" then pass mouseDown
+   put (the mouseH - the left of group "Console") & comma & (the mouseV - the top of group "Console") into sConDrag
+end mouseDown
+
+on mouseMove pX, pY
+   if sConDrag is empty then pass mouseMove
+   Ed.ConsoleTo pX - item 1 of sConDrag, pY - item 2 of sConDrag
+end mouseMove
+
+on mouseRelease
+   put empty into sConDrag
+   pass mouseRelease
+end mouseRelease
+
+command Ed.ConsoleTo pLeft, pTop
+   local tG
+   put the long id of group "Console" of card "Editor" of me into tG
+   put max(0, min(kW - the width of tG, pLeft)) into pLeft
+   put max(24, min(kH - the height of tG, pTop)) into pTop      -- under the menu bar
+   set the topLeft of tG to round(pLeft) & comma & round(pTop)
+end Ed.ConsoleTo
+
+-------------------------------------------------------------------- the AI port (LIB_MCP): off until the user turns it on
+
+function Ed.PortOn
+   local tErr
+   try
+      return DevServer.Running()
+   catch tErr
+      return false      -- LIB_MCP is not loaded
+   end try
+end Ed.PortOn
+
+-- the number it listens on: ours, or that of whoever opened this editor with a port (the Game Browser)
+function Ed.Port
+   local tPort, tErr
+   try
+      put DevServer.Port() into tPort
+   catch tErr
+   end try
+   if tPort is empty then return kPort
+   return tPort
+end Ed.Port
+
+-- Help > AI port
+command Ed.PortMenu
+   if Ed.PortOn() then
+      Ed.PortSwitch false
+      exit Ed.PortMenu
+   end if
+   answer "Turn the AI port on?" & cr & cr & \
+         "An AI on this computer can then use this editor: make powers, fire them, look at the window." & cr & cr & \
+         "A program that uses the port can run any script, with the same rights as you: read, change and delete files. It answers this computer only, and only with the password in its file in C:\LIB_MCP (new each time). Turn it off when you are done." & cr & cr & \
+         "Windows may ask about network access, sometimes behind other windows." with "Cancel" or "Turn on"
+   if it is "Turn on" then Ed.PortSwitch true
+end Ed.PortMenu
+
+command Ed.PortSwitch pOn
+   local tLib, tSaid, tErr
+   if pOn then
+      if Ed.PortOn() then
+         Ed.Status "The AI port is already on, number" && Ed.Port() & "."
+         exit Ed.PortSwitch
+      end if
+      try
+         if "LIB_MCP" is not among the lines of the stacksInUse then
+            put Ed.Projects() & "/LIB_MCP/livecode/lib_mcp.livecodescript" into tLib
+            if there is not a file tLib then
+               Ed.Status "The AI port needs LIB_MCP in the folder beside LIB_EMITTERS: https://github.com/OXTBox/LIB_MCP"
+               exit Ed.PortSwitch
+            end if
+            start using stack tLib
+         end if
+         DevServer.Start kPort, the short name of me
+         put the result into tSaid
+      catch tErr
+         put "The AI port could not start:" && line 1 of tErr into tSaid
+      end try
+      set the defaultStack to the short name of me
+      put Ed.PortOn() into sPortMine
+      if sPortMine then
+         put "AI port ON, number" && kPort & ". Help > Copy how to connect: paste that to your AI. Windows may ask about network access, sometimes behind other windows." into tSaid
+      end if
+      Ed.Status tSaid
+   else if not Ed.PortOn() then
+      Ed.Status "The AI port is off."
+   else if sPortMine is true then
+      Ed.PortStop
+      Ed.Status "AI port off."
+   else
+      Ed.Status "The AI port (" & Ed.Port() & ") was opened by the program that started this editor: turn it off there."
+   end if
+end Ed.PortSwitch
+
+-- only the port this editor opened: another program's stays
+command Ed.PortStop
+   local tErr
+   if sPortMine is not true then exit Ed.PortStop
+   try
+      DevServer.Stop
+   catch tErr
+   end try
+   put false into sPortMine
+end Ed.PortStop
+
+function Ed.PortHowTo
+   local tFolder
+   put Ed.Folder() into tFolder
+   if the platform is "Win32" then replace "/" with "\" in tFolder
+   return "The Energy Editor is running on this computer and listens on http://127.0.0.1:" & Ed.Port() & cr & \
+         "Every request needs the header X-Token: line 1 of C:\LIB_MCP\devtoken_" & Ed.Port() & ".txt" & cr & \
+         "POST /run: the body is xTalk lines, run inside the editor. Example:  Ed.Select " & quote & "fire ball" & quote & "  and on the next line  Ed.Fire" & cr & \
+         "POST /eval: the body is one expression, the answer its value. Example:  Power.Get(" & quote & "fire ball" & quote & ", " & quote & "cost" & quote & ")" & cr & \
+         "GET /snap: a picture of the window, written to C:\LIB_MCP\snap.png" & cr & \
+         "The calls, one a line with their meaning:" && tFolder & "\powers\console_words.txt" & cr & \
+         "The keys of a power, with their limits:" && tFolder & "\powers\params.tsv"
+end Ed.PortHowTo
+
+-- /run and /eval work inside this editor (lib_mcp's own handlers would only reach the libraries)
+on DevServer.Exec pCode
+   local tErr
+   set the defaultStack to the short name of me
+   try
+      do pCode
+      return the result
+   catch tErr
+      return "ERROR:" & return & tErr
+   end try
+end DevServer.Exec
+
+function DevServer.Eval pCode
+   set the defaultStack to the short name of me
+   return value(pCode)
+end DevServer.Eval
 
 -------------------------------------------------------------------- mouse
 
 on mouseUp pButton
    local tName, tKey
    put the short name of the target into tName
+   put empty into sConDrag
    if the short name of this card is "Duel" then
       Duel.Click tName
       exit mouseUp
@@ -1073,6 +1383,11 @@ on mouseUp pButton
       -- the click that opened About is not the one that closes it
       if sAboutAt is a number and the milliseconds - sAboutAt < 300 then exit mouseUp
       Ed.Return
+      exit mouseUp
+   end if
+   -- the console lies over other things: its clicks stop here
+   if tName is among the items of "Console,ConBar,ConOut,ConIn,ConClose" then
+      if tName is "ConClose" then Ed.Console false
       exit mouseUp
    end if
    if tName begins with "Menu_" then
@@ -1227,22 +1542,10 @@ on closeField
    pass closeField
 end closeField
 
--- a typed value: number fields, the seed, the cost table, the command line
+-- a typed value: number fields, the seed, the cost table
 function Ed.FieldDone
-   local tName, tKey, tL, tN, tText
+   local tName, tKey, tL, tN
    put the short name of the target into tName
-   if tName is "CmdLine" then
-      put the text of the target into tText
-      if tText is empty then return true
-      try
-         do tText
-         Ed.Status "did:" && tText && "->" && the result
-      catch tErr
-         Ed.Status "error:" && line 1 of tErr
-      end try
-      set the text of the target to empty
-      return true
-   end if
    if tName is "CostTable" then
       set the itemDel to tab
       repeat for each line tL in the text of the target
@@ -1296,7 +1599,7 @@ command Ed.Popup pFor, pItems
 end Ed.Popup
 
 command Ed.Menu pMenu
-   local tL, tItems, tE
+   local tItems, tE
    switch pMenu
       case "Power"
          Ed.Popup "power", "New..." & cr & "Copy" & cr & "Rename..." & cr & "Delete" & cr & "-" & cr & "Save" & cr & "Revert" & cr & "Copy text" & cr & "-" & cr & "Reload all"
@@ -1325,10 +1628,19 @@ command Ed.Menu pMenu
          -- never a "/" in a menu line: xTalk takes what follows it for a shortcut key, and cuts it off
          put "Grid" into tItems
          if the visible of graphic "Grid" of card "Editor" then put "!c" before tItems
+         put cr after tItems
+         if Ed.ConsoleShown() then put "!c" after tItems
+         put "Console" & cr & "-" after tItems
          Ed.Popup "view", tItems & cr & "Dummy: stand" & cr & "Dummy: walk" & cr & "Dummy: jump" & cr & "-" & cr & "Duel" & cr & "About"
          break
       case "Help"
-         Ed.Popup "help", "Keys" & cr & "About"
+         put "Keys" & cr & "-" & cr into tItems
+         if Ed.PortOn() then
+            put "!cAI port" & cr & "Copy how to connect" after tItems
+         else
+            put "AI port" after tItems
+         end if
+         Ed.Popup "help", tItems & cr & "-" & cr & "About"
          break
    end switch
 end Ed.Menu
@@ -1427,6 +1739,9 @@ command Ed.Picked pFor, pItem
             case "Grid"
                set the visible of graphic "Grid" of card "Editor" to not (the visible of graphic "Grid" of card "Editor")
                break
+            case "Console"
+               Ed.Console
+               break
             case "Dummy: stand"
                Ed.Picked "dummy", "stand"
                break
@@ -1445,12 +1760,22 @@ command Ed.Picked pFor, pItem
          end switch
          break
       case "help"
-         if pItem is "Keys" then
-            put true into sHelpOn
-            set the visible of field "Help" to true
-         else
-            go card "About"
-         end if
+         switch pItem
+            case "Keys"
+               put true into sHelpOn
+               set the visible of field "Help" to true
+               break
+            case "AI port"
+               Ed.PortMenu
+               break
+            case "Copy how to connect"
+               set the clipboardData["text"] to Ed.PortHowTo()
+               Ed.Status "How to connect is on the clipboard: paste it to your AI."
+               break
+            case "About"
+               go card "About"
+               break
+         end switch
          break
       default
          if pFor begins with "key:" then Ed.Set char 5 to -1 of pFor, pItem
