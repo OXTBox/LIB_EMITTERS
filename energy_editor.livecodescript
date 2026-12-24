@@ -1223,6 +1223,8 @@ on Con.DoHere pGlobals, pCode, pIsValue
       return tAnswer
    end if
    do pGlobals & cr & pCode
+   -- the editor's own commands give nothing back: what is left in the result is some inner call's
+   if word 1 of pCode begins with "Ed." then return empty
    return the result
 end Con.DoHere
 
