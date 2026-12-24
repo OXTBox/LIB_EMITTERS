@@ -46,7 +46,7 @@ local sLoopWait, sStepOnce, sGridPts, sFloorPts, sBent, sEscMS, sBudgetAt, sDist
 
 on preOpenStack
    local tLib
-   set the title of me to "FOR OWNER | Space fires, 1-9 picks a power, H for help"
+   set the title of me to "Energy Editor | Space fires, 1-9 picks a power, H for help"
    set the rect of me to 200, 32, 200 + kW, 32 + kH
    set the backgroundColor of me to kBg
    put Ed.Folder() & "/livecode/lib_emitters.livecodescript" into tLib
@@ -181,7 +181,8 @@ command Ed.Template pType
          set the foregroundColor of the templateField to kText
          set the textColor of the templateField to kText
          set the textSize of the templateField to 11
-         set the margins of the templateField to "4,3,2,0"
+         set the margins of the templateField to "4,7,2,0"      -- less, and the engine cuts off the top of the first line
+         set the hiliteColor of the templateField to kAccent    -- a chosen line is written in the field's dark background colour
          set the traversalOn of the templateField to true
          break
       case "graphic"
@@ -307,7 +308,7 @@ command Ed.Build
    set the lockText of tF to true
    set the dontWrap of tF to true
    set the vScrollbar of tF to true
-   set the hiliteColor of tF to "60,100,160"
+   set the hiliteColor of tF to kAccent
    get Ed.Button("Btn_New", "New", "8,528,78,550")
    get Ed.Button("Btn_Copy", "Copy", "82,528,152,550")
    get Ed.Button("Btn_Delete", "Delete", "156,528,228,550")
@@ -581,7 +582,7 @@ command Ed.BuildRow pKey, pY, pGroup
       set the style of tB to "checkbox"
       set the opaque of tB to false
       set the showBorder of tB to false
-      set the label of tB to empty
+      set the label of tB to space      -- empty shows the button's name
       set the toolTip of tB to "lock: Mutate leaves it alone"
       set the rect of tB to (tX + 282) & comma & pY & comma & (tX + 304) & comma & (pY + 20)
    end if
@@ -607,7 +608,7 @@ end Ed.BuildOtherCards
 function Ed.AboutText
    local tT
    put "Sunday, November 22, 2026" & cr after tT
-   put "Stack name: energy_editor    Title: FOR OWNER | Space fires, 1-9 picks a power, H for help" & cr & cr after tT
+   put "Stack name: energy_editor    Part of LIB_EMITTERS, free software (GPL 3)" & cr & cr after tT
    put "BUILT TO: try energy weapons drawn as lines made of math (lightning, fire, plasma, photon, sound and heat) on two stick figures, and tune every number of a power: its look, its shape, its vector ball, its motion, its dots, how it bends the lines around it, what it does to the target, and its cost and cooldown." & cr & cr after tT
    put "HOW:" & cr after tT
    put "  - Pick a power on the left (or keys 1-9). Space fires it at the GLAZE dummy; hold Space for beams and to charge balls." & cr after tT
@@ -617,7 +618,7 @@ function Ed.AboutText
    put "  - M mutates the unlocked numbers, D gives a new seed (a new shape, same numbers), A / B keep two versions to compare." & cr after tT
    put "  - Save writes the power to your Data folder (Emitters/Powers); Revert reads it back." & cr after tT
    put "  - Escape pauses (period then steps one frame); backquote opens a command line; H shows the keys." & cr & cr after tT
-   put "REPORT: was it fun, which powers look right, which look wrong? Write it in LIB_LLMIN/LIB_GAMES/GAME_NOTES.txt (or tell Claude). Nothing else is watching this window." after tT
+   put "TELL US: was it fun, which powers look right, which look wrong? https://github.com/OXTBox/LIB_EMITTERS/issues" after tT
    return tT
 end Ed.AboutText
 
@@ -1321,7 +1322,10 @@ command Ed.Menu pMenu
          Ed.Popup "form", tItems
          break
       case "View"
-         Ed.Popup "view", "Grid on/off" & cr & "Dummy: stand" & cr & "Dummy: walk" & cr & "Dummy: jump" & cr & "-" & cr & "Editor" & cr & "Duel" & cr & "About"
+         -- never a "/" in a menu line: xTalk takes what follows it for a shortcut key, and cuts it off
+         put "Grid" into tItems
+         if the visible of graphic "Grid" of card "Editor" then put "!c" before tItems
+         Ed.Popup "view", tItems & cr & "Dummy: stand" & cr & "Dummy: walk" & cr & "Dummy: jump" & cr & "-" & cr & "Duel" & cr & "About"
          break
       case "Help"
          Ed.Popup "help", "Keys" & cr & "About"
@@ -1420,8 +1424,8 @@ command Ed.Picked pFor, pItem
          break
       case "view"
          switch pItem
-            case "Grid on/off"
-               set the visible of graphic "Grid" to not the visible of graphic "Grid"
+            case "Grid"
+               set the visible of graphic "Grid" of card "Editor" to not (the visible of graphic "Grid" of card "Editor")
                break
             case "Dummy: stand"
                Ed.Picked "dummy", "stand"
@@ -1431,9 +1435,6 @@ command Ed.Picked pFor, pItem
                break
             case "Dummy: jump"
                Ed.Picked "dummy", "jump"
-               break
-            case "Editor"
-               go card "Editor"
                break
             case "Duel"
                go card "Duel"
@@ -1461,7 +1462,7 @@ end Ed.Picked
 command Ed.NewPower
    local tName
    ask "Name of the new power (it starts as" && Power.Get(sPower, "element") && Power.Get(sPower, "form") & "):" with "my power"
-   put it into tName
+   put Ed.CleanName(it) into tName
    if tName is empty then exit Ed.NewPower
    if Power.Exists(tName) then
       answer "There is already a power called" && tName & "."
@@ -1484,11 +1485,20 @@ command Ed.CopyPower
    Ed.Select tName
 end Ed.CopyPower
 
+-- a name as one line of ordinary characters: it is also a menu line, a line in the power's file and the file's name
+function Ed.CleanName pName
+   local tC, tOut
+   repeat for each char tC in pName
+      if charToNum(tC) >= 32 and tC is not in ("/\:*?<>|;!()&" & quote) then put tC after tOut
+   end repeat
+   return char 1 to 40 of (word 1 to -1 of tOut)
+end Ed.CleanName
+
 command Ed.RenamePower
    local tName, tOld
    put sPower into tOld
    ask "New name for" && tOld & ":" with tOld
-   put it into tName
+   put Ed.CleanName(it) into tName
    if tName is empty or tName is tOld then exit Ed.RenamePower
    if Power.Exists(tName) then
       answer "There is already a power called" && tName & "."
