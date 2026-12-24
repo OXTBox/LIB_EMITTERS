@@ -181,7 +181,8 @@ command Ed.Template pType
          set the foregroundColor of the templateField to kText
          set the textColor of the templateField to kText
          set the textSize of the templateField to 11
-         set the margins of the templateField to "4,3,2,0"
+         set the margins of the templateField to "4,7,2,0"      -- less, and the engine cuts off the top of the first line
+         set the hiliteColor of the templateField to kAccent    -- a chosen line is written in the field's dark background colour
          set the traversalOn of the templateField to true
          break
       case "graphic"
@@ -581,7 +582,7 @@ command Ed.BuildRow pKey, pY, pGroup
       set the style of tB to "checkbox"
       set the opaque of tB to false
       set the showBorder of tB to false
-      set the label of tB to empty
+      set the label of tB to space      -- empty shows the button's name
       set the toolTip of tB to "lock: Mutate leaves it alone"
       set the rect of tB to (tX + 282) & comma & pY & comma & (tX + 304) & comma & (pY + 20)
    end if
