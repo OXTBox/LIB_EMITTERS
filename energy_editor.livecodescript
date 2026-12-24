@@ -1322,7 +1322,10 @@ command Ed.Menu pMenu
          Ed.Popup "form", tItems
          break
       case "View"
-         Ed.Popup "view", "Grid on/off" & cr & "Dummy: stand" & cr & "Dummy: walk" & cr & "Dummy: jump" & cr & "-" & cr & "Editor" & cr & "Duel" & cr & "About"
+         -- never a "/" in a menu line: xTalk takes what follows it for a shortcut key, and cuts it off
+         put "Grid" into tItems
+         if the visible of graphic "Grid" of card "Editor" then put "!c" before tItems
+         Ed.Popup "view", tItems & cr & "Dummy: stand" & cr & "Dummy: walk" & cr & "Dummy: jump" & cr & "-" & cr & "Duel" & cr & "About"
          break
       case "Help"
          Ed.Popup "help", "Keys" & cr & "About"
@@ -1421,8 +1424,8 @@ command Ed.Picked pFor, pItem
          break
       case "view"
          switch pItem
-            case "Grid on/off"
-               set the visible of graphic "Grid" to not the visible of graphic "Grid"
+            case "Grid"
+               set the visible of graphic "Grid" of card "Editor" to not (the visible of graphic "Grid" of card "Editor")
                break
             case "Dummy: stand"
                Ed.Picked "dummy", "stand"
@@ -1432,9 +1435,6 @@ command Ed.Picked pFor, pItem
                break
             case "Dummy: jump"
                Ed.Picked "dummy", "jump"
-               break
-            case "Editor"
-               go card "Editor"
                break
             case "Duel"
                go card "Duel"
@@ -1462,7 +1462,7 @@ end Ed.Picked
 command Ed.NewPower
    local tName
    ask "Name of the new power (it starts as" && Power.Get(sPower, "element") && Power.Get(sPower, "form") & "):" with "my power"
-   put it into tName
+   put Ed.CleanName(it) into tName
    if tName is empty then exit Ed.NewPower
    if Power.Exists(tName) then
       answer "There is already a power called" && tName & "."
@@ -1485,11 +1485,20 @@ command Ed.CopyPower
    Ed.Select tName
 end Ed.CopyPower
 
+-- a name as one line of ordinary characters: it is also a menu line, a line in the power's file and the file's name
+function Ed.CleanName pName
+   local tC, tOut
+   repeat for each char tC in pName
+      if charToNum(tC) >= 32 and tC is not in ("/\:*?<>|;!()&" & quote) then put tC after tOut
+   end repeat
+   return char 1 to 40 of (word 1 to -1 of tOut)
+end Ed.CleanName
+
 command Ed.RenamePower
    local tName, tOld
    put sPower into tOld
    ask "New name for" && tOld & ":" with tOld
-   put it into tName
+   put Ed.CleanName(it) into tName
    if tName is empty or tName is tOld then exit Ed.RenamePower
    if Power.Exists(tName) then
       answer "There is already a power called" && tName & "."
