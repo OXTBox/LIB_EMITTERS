@@ -4,7 +4,7 @@ The Energy Editor, where you make and tune energy weapons drawn as lines (lightn
 
 <!-- PICTURE SLOT: the Energy Editor with a lightning bolt hitting the dummy, sliders on the right -->
 
-**You need:** an xTalk IDE such as OXT-Beyond, and [LIB_POWERBAR](https://github.com/OXTBox/LIB_POWERBAR) in the same folder as this repo. Optional: [LIB_DATA](https://github.com/OXTBox/LIB_DATA) beside them, to keep your own powers in Documents. No 3D engine needed.
+**You need:** an xTalk IDE such as OXT-Beyond, and [LIB_POWERBAR](https://github.com/OXTBox/LIB_POWERBAR) in the same folder as this repo. Optional: [LIB_DATA](https://github.com/OXTBox/LIB_DATA) beside them, to keep your own powers in Documents; [LIB_ig3d](https://github.com/OXTBox/LIB_ig3d) for the console (F4); [LIB_MCP](https://github.com/OXTBox/LIB_MCP) for Help > AI port. No 3D engine needed.
 
 **Start it:**
 
@@ -42,6 +42,10 @@ Open `energy_editor.livecodescript` in OXT-Beyond or LiveCode 9.6.3 (it is a scr
 it builds its own window). Space fires the selected power at the GLAZE dummy, 1-9 picks a
 power, H shows the keys. Its About card says the rest.
 
+- **Console:** F4 or View > Console. `Power.` and Tab lists the calls (`powers/console_words.txt`); Return runs the line inside the editor.
+- **AI port:** Help > AI port lets an AI on this computer use the editor, on port 8773. Off until you turn it on; while it is on, a program
+  with the password in its token file can run any script. Help > Copy how to connect gives the text for your AI.
+
 ## Files
 
 | File | What |
@@ -50,6 +54,7 @@ power, H shows the keys. Its About card says the rest.
 | `livecode/lib_emitters.livecodescript` | the library: math (`Emit.*`, `Sphere.*`, `Fig.*`), data (`Power.*`), effects (`Emit.Fire/Step/Hits`), drawing (`Draw.*`) |
 | `powers/params.tsv` | every parameter: tab, kind, limits, default, label (the editor's rows come from it) |
 | `powers/elements.txt`, `powers/forms.txt` | the defaults of the 7 elements and 9 forms |
+| `powers/console_words.txt` | the calls the console offers, with their meaning (also for an AI) |
 | `powers/*.power.txt` | the 17 shipped powers (the user's own go to Documents/Data/Emitters/Powers) |
 | `tests/run_tests.py` | tests without LiveCode: the library runs in xtalk_py's interpreter |
 

@@ -1,0 +1,49 @@
+# The words of the Energy Editor's console (F4) and of its AI port. Tabs between the columns, as in LIB_ig3d/Data/contract_words.txt:
+# kind, group, name, form, gives (yes: it gives a value back), xt, old name, first parameter, meaning. tests/run_tests.py checks every name against the scripts.
+call	Ed	Ed.Select	Ed.Select pName	no	yes		pName	picks a power in the editor, as a click in the list does.
+call	Ed	Ed.Fire	Ed.Fire	no	yes			fires the picked power at the dummy. With a point ("500,300") it fires there.
+call	Ed	Ed.Set	Ed.Set pKey, pValue	no	yes		pKey	changes one number of the picked power, and its slider with it: Ed.Set "speed", 600
+call	Ed	Ed.Mutate	Ed.Mutate pAmount	no	yes		pAmount	changes every unlocked number of the picked power a little by chance: 0.1 a little, 0.35 a lot.
+call	Ed	Ed.Dice	Ed.Dice	no	yes			a new seed: a new shape with the same numbers.
+call	Ed	Ed.CopyPower	Ed.CopyPower	no	yes			makes a copy of the picked power and picks it.
+call	Ed	Ed.SavePower	Ed.SavePower	no	yes			saves the picked power to your own folder.
+call	Ed	Ed.RevertPower	Ed.RevertPower	no	yes			reads the picked power back from its file.
+call	Ed	Ed.ShowPower	Ed.ShowPower	no	yes			shows the picked power's numbers again, after Power.Set changed them.
+call	Ed	Ed.FillList	Ed.FillList	no	yes			fills the list of powers and the cost table again, after Power.Make or Power.Copy.
+call	Ed	Ed.ShowTab	Ed.ShowTab pTab	no	yes		pTab	shows a tab: LOOK, SHAPE, BALL, MOTION, DOTS, BEND or HIT.
+call	Ed	Ed.ToggleLoop	Ed.ToggleLoop	no	yes			LOOP on or off: the power fires again and again.
+call	Ed	Ed.Status	Ed.Status pText	no	yes		pText	writes a line at the bottom of the window.
+call	Ed	Ed.Console	Ed.Console pShow	no	yes		pShow	shows (true) or hides (false) this console.
+call	Power	Power.List	Power.List()	yes	yes			the names of all powers, one a line.
+call	Power	Power.Exists	Power.Exists(pName)	yes	yes		pName	true when there is a power of that name.
+call	Power	Power.Get	Power.Get(pName, pKey)	yes	yes		pName	one value of a power: its own, else its element's, else its form's, else the default. The keys are in powers/params.tsv.
+call	Power	Power.Set	Power.Set pName, pKey, pValue	no	yes		pName	gives a power a value of its own, kept inside the key's limits. Ed.ShowPower then shows it; Ed.Set does both.
+call	Power	Power.Unset	Power.Unset pName, pKey	no	yes		pName	takes the power's own value away: back to the element, the form or the default.
+call	Power	Power.Own	Power.Own(pName, pKey)	yes	yes		pName	true when the power sets this key itself.
+call	Power	Power.Make	Power.Make pName, pElement, pForm, pSeed	no	yes		pName	a new power from an element and a form. The seed may be left out.
+call	Power	Power.Copy	Power.Copy pFrom, pTo	no	yes		pFrom	copies a power under a new name.
+call	Power	Power.Delete	Power.Delete pName	no	yes		pName	forgets a power. Its file stays.
+call	Power	Power.Mutate	Power.Mutate pName, pAmount, pLocked	no	yes		pName	changes the numbers by up to this part (0 to 1) of their range; pLocked: keys to leave alone, with commas.
+call	Power	Power.Text	Power.Text(pName)	yes	yes		pName	the power as the text of its file.
+call	Power	Power.LoadText	Power.LoadText(pText)	yes	yes		pText	reads a power from the text of its file; gives its name.
+call	Power	Power.Save	Power.Save pName, pFolder	no	yes		pName	writes the power's file into a folder; the result is empty, or why not.
+call	Emit	Emit.Elements	Emit.Elements()	yes	yes			the elements: fire, heat, lightning and so on, with commas.
+call	Emit	Emit.Forms	Emit.Forms()	yes	yes			the forms: bit, ball, beam and so on, with commas.
+call	Emit	Emit.Keys	Emit.Keys(pTab)	yes	yes		pTab	the names of a power's numbers, one a line; with a tab's name, only that tab's.
+call	Emit	Emit.KeyInfo	Emit.KeyInfo(pKey)	yes	yes		pKey	one key's row: tab, kind, least, most, default, label.
+call	Emit	Emit.Fire	Emit.Fire(pPower, pFrom, pTo, pOwner, pTarget, pHeld)	yes	yes		pPower	starts a power on the stage from one point to another ("300,300", "600,300"); gives the effect's id. The owner is never hit by it.
+call	Emit	Emit.Release	Emit.Release pId	no	yes		pId	lets go of a held beam or a charging ball.
+call	Emit	Emit.Kill	Emit.Kill pId	no	yes		pId	takes one effect away.
+call	Emit	Emit.Clear	Emit.Clear	no	yes			takes every effect away.
+call	Emit	Emit.Alive	Emit.Alive(pId)	yes	yes		pId	true while the effect lives.
+call	Emit	Emit.Ids	Emit.Ids()	yes	yes			the ids of the living effects, one a line.
+call	Emit	Emit.Info	Emit.Info(pId, pKey)	yes	yes		pId	one value of a living effect: x, y, r, form, hit and so on.
+call	Emit	Emit.Counts	Emit.Counts()	yes	yes			effects, dots, lines and the milliseconds of the last frame.
+call	Emit	Emit.SetTarget	Emit.SetTarget pName, pX, pY, pR, pBones	no	yes		pName	a thing that can be hit: its name, place and radius.
+call	Emit	Emit.RemoveTarget	Emit.RemoveTarget pName	no	yes		pName	takes a target away.
+call	Emit	Emit.Nearest	Emit.Nearest(pX, pY, pNot, pReach)	yes	yes		pX	the target nearest to a point.
+call	Emit	Emit.ModelSize	Emit.ModelSize(pPower)	yes	yes		pPower	the points and lines of the power's vector ball.
+call	Emit	Emit.LoadAll	Emit.LoadAll pUserFolder	no	yes		pUserFolder	reads every shipped power again, then those in the folder. Ed.FillList then shows them.
+call	Duel	Duel.NewMatch	Duel.NewMatch	no	yes			SPELL SPLAT: starts a new match (open the duel first).
+call	Duel	Duel.NewRound	Duel.NewRound	no	yes			SPELL SPLAT: starts a new round.
+call	Duel	Duel.TogglePause	Duel.TogglePause	no	yes			SPELL SPLAT: pauses, or goes on.
