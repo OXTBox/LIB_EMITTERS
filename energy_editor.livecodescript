@@ -682,7 +682,7 @@ command Ed.ShowPower
 end Ed.ShowPower
 
 command Ed.ShowKey pKey
-   local tInfo, tKind, tMin, tMax, tV, tObj
+   local tInfo, tKind, tMin, tMax, tV, tLocked
    put Emit.KeyInfo(pKey) into tInfo
    set the itemDel to tab
    put item 2 of tInfo into tKind
@@ -692,7 +692,11 @@ command Ed.ShowKey pKey
    put Power.Get(sPower, pKey) into tV
    if there is a field ("N_" & pKey) then set the text of field ("N_" & pKey) to tV
    if there is a scrollbar ("S_" & pKey) and tMax > tMin then
+      -- moved by the script, not by the user: its scrollbarDrag would write a rounded value into the power
+      put the lockMessages into tLocked
+      lock messages
       set the thumbPosition of scrollbar ("S_" & pKey) to round((tV - tMin) / (tMax - tMin) * 1000)
+      set the lockMessages to tLocked
    end if
    if there is a graphic ("W_" & pKey) then set the backgroundColor of graphic ("W_" & pKey) to Emit.RGB(tV)
    if there is a button ("B_" & pKey) then set the label of button ("B_" & pKey) to tV
