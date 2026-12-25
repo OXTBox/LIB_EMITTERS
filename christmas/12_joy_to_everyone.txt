@@ -214,6 +214,7 @@ if gXmasHome is not empty then
    put item 2 of gXmasHome into sDummyHome
 end if
 put sDummyMode & comma & sDummyHome into gXmasHome
+put "stand" into sDummyMode
 Emit.RemoveTarget "friend"
 Emit.RemoveTarget "prompt"
 
@@ -222,7 +223,7 @@ put 7.5 into tLong
 put empty into tScene
 put "0|glaze" & cr after tScene
 put "0|pose|cheer|6.8" & cr after tScene
-put "0|dummy|jump" & cr after tScene
+put "2.7|dummy|jump" & cr after tScene
 put "0.1|gift box|P20,-68|G0,-62" & cr after tScene
 put "0.6|confetti red|M-130,-270|M-130,-270" & cr after tScene
 put "0.9|confetti green|M110,-300|M110,-300" & cr after tScene

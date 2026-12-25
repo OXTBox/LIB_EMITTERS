@@ -50,6 +50,7 @@ if gXmasHome is not empty then
    put item 2 of gXmasHome into sDummyHome
 end if
 put sDummyMode & comma & sDummyHome into gXmasHome
+put "stand" into sDummyMode
 Emit.RemoveTarget "friend"
 Emit.RemoveTarget "prompt"
 

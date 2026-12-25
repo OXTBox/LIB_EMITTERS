@@ -30,6 +30,7 @@ Every power in them has no splat, no knockback, and costs 0.
 
 - The healing is a look (green light, a glow, rising lights): the editor has no health to give back.
 - The powers a script makes stay in the list until the editor closes. Pick one and press Save to keep it.
+  `put_away.txt`, sent the same way, takes all 22 out of the list again; saved files stay.
 - Space fires the picked power the usual way, and there Glaze still flinches at a hit. In the scenes the
   light lands on a second target in Glaze's place, so nobody flinches.
 - A script may be started while another still plays: the old scene stops first.
