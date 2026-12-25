@@ -1,0 +1,297 @@
+-- THE TWELVE SCRIPTS OF CHRISTMAS, 12 of 12: Joy to everyone
+-- Gifts, confetti and a heart, all at once, for everybody.
+-- For the Energy Editor: Help > AI port on, then send this text to POST /run.
+-- Nothing here hurts: no splat, no knockback, and it costs nothing.
+
+-- THE POWERS
+Power.Make "gift box", "photon", "ball", 1225
+Power.Set "gift box", "splat", 0
+Power.Set "gift box", "knockback", 0
+Power.Set "gift box", "shake", 0
+Power.Set "gift box", "flash", 0
+Power.Set "gift box", "distort", 0
+Power.Set "gift box", "afterburn", "none"
+Power.Set "gift box", "branchChance", 0
+Power.Set "gift box", "flicker", 0
+Power.Set "gift box", "smooth", 1
+Power.Set "gift box", "cost", 0
+Power.Set "gift box", "colorCore", "#FFD040"
+Power.Set "gift box", "colorGlow", "#FF4050"
+Power.Set "gift box", "colorEdge", "#40E070"
+Power.Set "gift box", "sphere", "platonic"
+Power.Set "gift box", "solid", "cube"
+Power.Set "gift box", "radius", 22
+Power.Set "gift box", "spinX", 40
+Power.Set "gift box", "spinY", 150
+Power.Set "gift box", "speed", 260
+Power.Set "gift box", "gravity", 330
+Power.Set "gift box", "life", 4
+Power.Set "gift box", "trail", 0
+Power.Set "gift box", "charge", 0
+Power.Set "gift box", "coreWidth", 3
+Power.Set "gift box", "rate", 25
+Power.Set "gift box", "dotSpeed", 50
+Power.Set "gift box", "dotLife", 0.7
+Power.Set "gift box", "burstDots", 20
+Power.Set "gift box", "onHit", "gift opens"
+Power.Make "gift opens", "photon", "burst", 1226
+Power.Set "gift opens", "splat", 0
+Power.Set "gift opens", "knockback", 0
+Power.Set "gift opens", "shake", 0
+Power.Set "gift opens", "flash", 0
+Power.Set "gift opens", "distort", 0
+Power.Set "gift opens", "afterburn", "radiant"
+Power.Set "gift opens", "branchChance", 0
+Power.Set "gift opens", "flicker", 0
+Power.Set "gift opens", "smooth", 1
+Power.Set "gift opens", "cost", 0
+Power.Set "gift opens", "colorCore", "#FFFFFF"
+Power.Set "gift opens", "colorGlow", "#FFD040"
+Power.Set "gift opens", "colorEdge", "#FFD040"
+Power.Set "gift opens", "rays", 18
+Power.Set "gift opens", "radius", 8
+Power.Set "gift opens", "growth", 150
+Power.Set "gift opens", "life", 0.8
+Power.Set "gift opens", "burstDots", 70
+Power.Set "gift opens", "dotSpeed", 260
+Power.Set "gift opens", "dotGravity", 160
+Power.Set "gift opens", "dotLife", 1.8
+Power.Set "gift opens", "dotSize", 3
+Power.Set "gift opens", "rate", 0
+Power.Set "gift opens", "afterburnTime", 2.5
+Power.Make "heart light", "photon", "bit", 214
+Power.Set "heart light", "splat", 0
+Power.Set "heart light", "knockback", 0
+Power.Set "heart light", "shake", 0
+Power.Set "heart light", "flash", 0
+Power.Set "heart light", "distort", 0
+Power.Set "heart light", "afterburn", "none"
+Power.Set "heart light", "branchChance", 0
+Power.Set "heart light", "flicker", 0
+Power.Set "heart light", "smooth", 1
+Power.Set "heart light", "cost", 0
+Power.Set "heart light", "colorCore", "#FFD0E4"
+Power.Set "heart light", "colorGlow", "#FF70B0"
+Power.Set "heart light", "colorEdge", "#FF70B0"
+Power.Set "heart light", "sphere", "platonic"
+Power.Set "heart light", "solid", "octa"
+Power.Set "heart light", "radius", 6
+Power.Set "heart light", "spinY", 180
+Power.Set "heart light", "speed", 40
+Power.Set "heart light", "life", 2.6
+Power.Set "heart light", "trail", 0
+Power.Set "heart light", "rate", 5
+Power.Set "heart light", "dotSpeed", 25
+Power.Set "heart light", "dotLife", 0.7
+Power.Set "heart light", "glowWidth", 12
+Power.Set "heart light", "burstDots", 4
+Power.Make "confetti red", "photon", "burst", 1
+Power.Set "confetti red", "splat", 0
+Power.Set "confetti red", "knockback", 0
+Power.Set "confetti red", "shake", 0
+Power.Set "confetti red", "flash", 0
+Power.Set "confetti red", "distort", 0
+Power.Set "confetti red", "afterburn", "none"
+Power.Set "confetti red", "branchChance", 0
+Power.Set "confetti red", "flicker", 0
+Power.Set "confetti red", "smooth", 1
+Power.Set "confetti red", "cost", 0
+Power.Set "confetti red", "colorCore", "#FFFFFF"
+Power.Set "confetti red", "colorGlow", "#FF4050"
+Power.Set "confetti red", "colorEdge", "#FF4050"
+Power.Set "confetti red", "rays", 10
+Power.Set "confetti red", "radius", 4
+Power.Set "confetti red", "growth", 110
+Power.Set "confetti red", "life", 0.7
+Power.Set "confetti red", "burstDots", 45
+Power.Set "confetti red", "dotSpeed", 220
+Power.Set "confetti red", "dotGravity", 130
+Power.Set "confetti red", "dotDrag", 0.5
+Power.Set "confetti red", "dotLife", 2.4
+Power.Set "confetti red", "dotSize", 3
+Power.Set "confetti red", "rate", 0
+Power.Set "confetti red", "jitter", 0
+Power.Set "confetti red", "coreWidth", 1
+Power.Set "confetti red", "glowWidth", 6
+Power.Make "confetti green", "photon", "burst", 2
+Power.Set "confetti green", "splat", 0
+Power.Set "confetti green", "knockback", 0
+Power.Set "confetti green", "shake", 0
+Power.Set "confetti green", "flash", 0
+Power.Set "confetti green", "distort", 0
+Power.Set "confetti green", "afterburn", "none"
+Power.Set "confetti green", "branchChance", 0
+Power.Set "confetti green", "flicker", 0
+Power.Set "confetti green", "smooth", 1
+Power.Set "confetti green", "cost", 0
+Power.Set "confetti green", "colorCore", "#FFFFFF"
+Power.Set "confetti green", "colorGlow", "#40E070"
+Power.Set "confetti green", "colorEdge", "#40E070"
+Power.Set "confetti green", "rays", 10
+Power.Set "confetti green", "radius", 4
+Power.Set "confetti green", "growth", 110
+Power.Set "confetti green", "life", 0.7
+Power.Set "confetti green", "burstDots", 45
+Power.Set "confetti green", "dotSpeed", 220
+Power.Set "confetti green", "dotGravity", 130
+Power.Set "confetti green", "dotDrag", 0.5
+Power.Set "confetti green", "dotLife", 2.4
+Power.Set "confetti green", "dotSize", 3
+Power.Set "confetti green", "rate", 0
+Power.Set "confetti green", "jitter", 0
+Power.Set "confetti green", "coreWidth", 1
+Power.Set "confetti green", "glowWidth", 6
+Power.Make "confetti gold", "photon", "burst", 3
+Power.Set "confetti gold", "splat", 0
+Power.Set "confetti gold", "knockback", 0
+Power.Set "confetti gold", "shake", 0
+Power.Set "confetti gold", "flash", 0
+Power.Set "confetti gold", "distort", 0
+Power.Set "confetti gold", "afterburn", "none"
+Power.Set "confetti gold", "branchChance", 0
+Power.Set "confetti gold", "flicker", 0
+Power.Set "confetti gold", "smooth", 1
+Power.Set "confetti gold", "cost", 0
+Power.Set "confetti gold", "colorCore", "#FFFFFF"
+Power.Set "confetti gold", "colorGlow", "#FFD040"
+Power.Set "confetti gold", "colorEdge", "#FFD040"
+Power.Set "confetti gold", "rays", 10
+Power.Set "confetti gold", "radius", 4
+Power.Set "confetti gold", "growth", 110
+Power.Set "confetti gold", "life", 0.7
+Power.Set "confetti gold", "burstDots", 45
+Power.Set "confetti gold", "dotSpeed", 220
+Power.Set "confetti gold", "dotGravity", 130
+Power.Set "confetti gold", "dotDrag", 0.5
+Power.Set "confetti gold", "dotLife", 2.4
+Power.Set "confetti gold", "dotSize", 3
+Power.Set "confetti gold", "rate", 0
+Power.Set "confetti gold", "jitter", 0
+Power.Set "confetti gold", "coreWidth", 1
+Power.Set "confetti gold", "glowWidth", 6
+Power.Make "confetti blue", "photon", "burst", 4
+Power.Set "confetti blue", "splat", 0
+Power.Set "confetti blue", "knockback", 0
+Power.Set "confetti blue", "shake", 0
+Power.Set "confetti blue", "flash", 0
+Power.Set "confetti blue", "distort", 0
+Power.Set "confetti blue", "afterburn", "none"
+Power.Set "confetti blue", "branchChance", 0
+Power.Set "confetti blue", "flicker", 0
+Power.Set "confetti blue", "smooth", 1
+Power.Set "confetti blue", "cost", 0
+Power.Set "confetti blue", "colorCore", "#FFFFFF"
+Power.Set "confetti blue", "colorGlow", "#70B0FF"
+Power.Set "confetti blue", "colorEdge", "#70B0FF"
+Power.Set "confetti blue", "rays", 10
+Power.Set "confetti blue", "radius", 4
+Power.Set "confetti blue", "growth", 110
+Power.Set "confetti blue", "life", 0.7
+Power.Set "confetti blue", "burstDots", 45
+Power.Set "confetti blue", "dotSpeed", 220
+Power.Set "confetti blue", "dotGravity", 130
+Power.Set "confetti blue", "dotDrag", 0.5
+Power.Set "confetti blue", "dotLife", 2.4
+Power.Set "confetti blue", "dotSize", 3
+Power.Set "confetti blue", "rate", 0
+Power.Set "confetti blue", "jitter", 0
+Power.Set "confetti blue", "coreWidth", 1
+Power.Set "confetti blue", "glowWidth", 6
+Ed.FillList
+set the wholeMatches to true
+set the hilitedLine of field "PowerList" to lineOffset(sPower, the text of field "PowerList")
+set the wholeMatches to false
+Emit.Clear
+Ed.Status "12 of 12: Joy to everyone"
+
+-- a scene still playing stops here, and everything goes back to its place
+global gXmasHome
+repeat for each line tLine in the pendingMessages
+   if item 3 of tLine is "DevServer.Exec" then cancel item 1 of tLine
+end repeat
+if gXmasHome is not empty then
+   put item 1 of gXmasHome into sDummyMode
+   put item 2 of gXmasHome into sDummyHome
+end if
+put sDummyMode & comma & sDummyHome into gXmasHome
+Emit.RemoveTarget "friend"
+Emit.RemoveTarget "prompt"
+
+-- THE SCENE: seconds | what | from | to
+put 7.5 into tLong
+put empty into tScene
+put "0|glaze" & cr after tScene
+put "0|pose|cheer|6.8" & cr after tScene
+put "0|dummy|jump" & cr after tScene
+put "0.1|gift box|P20,-68|G0,-62" & cr after tScene
+put "0.6|confetti red|M-130,-270|M-130,-270" & cr after tScene
+put "0.9|confetti green|M110,-300|M110,-300" & cr after tScene
+put "1.2|gift box|P20,-68|G0,-62" & cr after tScene
+put "1.6|confetti gold|M0,-330|M0,-330" & cr after tScene
+put "2.9|heart light|M1,-203|M1,-303" & cr after tScene
+put "2.9|heart light|M21,-230|M21,-330" & cr after tScene
+put "2.9|heart light|M64,-230|M64,-330" & cr after tScene
+put "2.9|heart light|M88,-192|M88,-292" & cr after tScene
+put "2.9|heart light|M64,-147|M64,-247" & cr after tScene
+put "2.9|heart light|M21,-108|M21,-208" & cr after tScene
+put "2.9|heart light|M1,-81|M1,-181" & cr after tScene
+put "2.9|heart light|M-1,-81|M-1,-181" & cr after tScene
+put "2.9|heart light|M-21,-108|M-21,-208" & cr after tScene
+put "2.9|heart light|M-64,-147|M-64,-247" & cr after tScene
+put "2.9|heart light|M-88,-192|M-88,-292" & cr after tScene
+put "2.9|heart light|M-64,-230|M-64,-330" & cr after tScene
+put "2.9|heart light|M-21,-230|M-21,-330" & cr after tScene
+put "2.9|heart light|M-1,-203|M-1,-303" & cr after tScene
+put "5.7|confetti red|M-110,-280|M-110,-280" & cr after tScene
+put "5.8|confetti green|M110,-280|M110,-280" & cr after tScene
+put "5.9|confetti gold|M0,-330|M0,-330" & cr after tScene
+put "6.0|confetti blue|M0,-220|M0,-220" & cr after tScene
+
+-- PLAY IT. P = Prompt's place, G = Glaze's, M = the middle between them; heights count from the floor.
+put sCasterX into tP
+put sDummyHome into tG
+put (tP + tG) / 2 into tM
+repeat for each line tLine in tScene
+   set the itemDel to "|"
+   put item 1 of tLine into tWhen
+   put item 2 of tLine into tWhat
+   put item 3 of tLine into tA
+   put item 4 of tLine into tB
+   set the itemDel to comma
+   switch tWhat
+      case "pose"
+         put "put" && quote & tA & quote && "into sCasterPose" & cr & "put sT +" && tB && "into sPoseUntil" into tDo
+         break
+      case "dummy"
+         put "put" && quote & tA & quote && "into sDummyMode" into tDo
+         break
+      case "near"
+         put "put sCasterX +" && tA && "into sDummyHome" into tDo
+         put tP + tA into tG
+         break
+      case "glaze"
+         -- a second target in Glaze's place: the light lands there and Glaze never flinches
+         -- (told again 25 times a second, so that the glow follows Glaze's jumps)
+         put "Emit.SetTarget" && quote & "friend" & quote & ", item 1 of Emit.Target(" & quote & "dummy" & quote & "), item 2 of Emit.Target(" & quote & "dummy" & quote & "), 20, the points of graphic" && quote & "DummyFig" & quote into tDo
+         repeat with tI = 1 to trunc((tLong - tWhen) * 25) - 1
+            send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) + tI * 40 milliseconds
+         end repeat
+         break
+      case "prompt"
+         put "Emit.SetTarget" && quote & "prompt" & quote & ", sCasterX, sFloorY - 62, 20, the points of graphic" && quote & "CasterFig" & quote into tDo
+         break
+      default
+         put empty into tPts
+         repeat for each item tC in "tA,tB"
+            put value(tC) into tPt
+            put value("t" & char 1 of tPt) + char 2 to -1 of item 1 of tPt into tX
+            put "," & quote & round(tX) & comma & (sFloorY + item 2 of tPt) & quote after tPts
+         end repeat
+         put "get Emit.Fire(" & quote & tWhat & quote & tPts & "," & quote & "dummy" & quote & ")" into tDo
+   end switch
+   send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) milliseconds
+end repeat
+-- afterwards everything stands as it did
+put "global gXmasHome" & cr & "put item 1 of gXmasHome into sDummyMode" & cr & "put item 2 of gXmasHome into sDummyHome" & cr & "put empty into gXmasHome" into tDo
+put cr & "Emit.RemoveTarget" && quote & "friend" & quote & cr & "Emit.RemoveTarget" && quote & "prompt" & quote after tDo
+send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tLong * 1000) milliseconds

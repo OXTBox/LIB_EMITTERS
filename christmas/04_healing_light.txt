@@ -1,0 +1,137 @@
+-- THE TWELVE SCRIPTS OF CHRISTMAS, 4 of 12: Healing light
+-- A soft green light comes down on Glaze; small lights rise, and Glaze shines.
+-- For the Energy Editor: Help > AI port on, then send this text to POST /run.
+-- Nothing here hurts: no splat, no knockback, and it costs nothing.
+
+-- THE POWERS
+Power.Make "healing light", "photon", "strike", 1205
+Power.Set "healing light", "splat", 0
+Power.Set "healing light", "knockback", 0
+Power.Set "healing light", "shake", 0
+Power.Set "healing light", "flash", 0
+Power.Set "healing light", "distort", 0
+Power.Set "healing light", "afterburn", "radiant"
+Power.Set "healing light", "branchChance", 0
+Power.Set "healing light", "flicker", 0
+Power.Set "healing light", "smooth", 1
+Power.Set "healing light", "cost", 0
+Power.Set "healing light", "colorCore", "#E0FFE8"
+Power.Set "healing light", "colorGlow", "#40E090"
+Power.Set "healing light", "colorEdge", "#40E090"
+Power.Set "healing light", "life", 2.6
+Power.Set "healing light", "segments", 2
+Power.Set "healing light", "jitter", 0
+Power.Set "healing light", "coreWidth", 5
+Power.Set "healing light", "glowWidth", 40
+Power.Set "healing light", "glowFade", 75
+Power.Set "healing light", "rate", 70
+Power.Set "healing light", "dotSpeed", 70
+Power.Set "healing light", "dotGravity", -90
+Power.Set "healing light", "dotLife", 1.6
+Power.Set "healing light", "dotSize", 2
+Power.Set "healing light", "burstDots", 30
+Power.Set "healing light", "afterburnTime", 4
+Power.Make "mending rings", "photon", "wave", 1206
+Power.Set "mending rings", "splat", 0
+Power.Set "mending rings", "knockback", 0
+Power.Set "mending rings", "shake", 0
+Power.Set "mending rings", "flash", 0
+Power.Set "mending rings", "distort", 0
+Power.Set "mending rings", "afterburn", "none"
+Power.Set "mending rings", "branchChance", 0
+Power.Set "mending rings", "flicker", 0
+Power.Set "mending rings", "smooth", 1
+Power.Set "mending rings", "cost", 0
+Power.Set "mending rings", "colorCore", "#C0FFD8"
+Power.Set "mending rings", "colorGlow", "#40E090"
+Power.Set "mending rings", "colorEdge", "#A0FFC0"
+Power.Set "mending rings", "arc", 360
+Power.Set "mending rings", "radius", 6
+Power.Set "mending rings", "growth", 30
+Power.Set "mending rings", "rings", 2
+Power.Set "mending rings", "ringGap", 18
+Power.Set "mending rings", "life", 2.2
+Power.Set "mending rings", "jitter", 1
+Power.Set "mending rings", "segments", 40
+Power.Set "mending rings", "glowWidth", 10
+Power.Set "mending rings", "rate", 20
+Power.Set "mending rings", "dotSpeed", 20
+Power.Set "mending rings", "dotGravity", -80
+Power.Set "mending rings", "dotLife", 1.4
+Ed.FillList
+set the wholeMatches to true
+set the hilitedLine of field "PowerList" to lineOffset(sPower, the text of field "PowerList")
+set the wholeMatches to false
+Emit.Clear
+Ed.Status "4 of 12: Healing light"
+
+-- a scene still playing stops here, and everything goes back to its place
+global gXmasHome
+repeat for each line tLine in the pendingMessages
+   if item 3 of tLine is "DevServer.Exec" then cancel item 1 of tLine
+end repeat
+if gXmasHome is not empty then
+   put item 1 of gXmasHome into sDummyMode
+   put item 2 of gXmasHome into sDummyHome
+end if
+put sDummyMode & comma & sDummyHome into gXmasHome
+Emit.RemoveTarget "friend"
+Emit.RemoveTarget "prompt"
+
+-- THE SCENE: seconds | what | from | to
+put 5 into tLong
+put empty into tScene
+put "0|glaze" & cr after tScene
+put "0.2|healing light|G0,-62|G0,-62" & cr after tScene
+put "0.5|mending rings|G0,-62|G40,-62" & cr after tScene
+put "1.5|mending rings|G0,-62|G40,-62" & cr after tScene
+put "3.0|dummy|jump" & cr after tScene
+
+-- PLAY IT. P = Prompt's place, G = Glaze's, M = the middle between them; heights count from the floor.
+put sCasterX into tP
+put sDummyHome into tG
+put (tP + tG) / 2 into tM
+repeat for each line tLine in tScene
+   set the itemDel to "|"
+   put item 1 of tLine into tWhen
+   put item 2 of tLine into tWhat
+   put item 3 of tLine into tA
+   put item 4 of tLine into tB
+   set the itemDel to comma
+   switch tWhat
+      case "pose"
+         put "put" && quote & tA & quote && "into sCasterPose" & cr & "put sT +" && tB && "into sPoseUntil" into tDo
+         break
+      case "dummy"
+         put "put" && quote & tA & quote && "into sDummyMode" into tDo
+         break
+      case "near"
+         put "put sCasterX +" && tA && "into sDummyHome" into tDo
+         put tP + tA into tG
+         break
+      case "glaze"
+         -- a second target in Glaze's place: the light lands there and Glaze never flinches
+         -- (told again 25 times a second, so that the glow follows Glaze's jumps)
+         put "Emit.SetTarget" && quote & "friend" & quote & ", item 1 of Emit.Target(" & quote & "dummy" & quote & "), item 2 of Emit.Target(" & quote & "dummy" & quote & "), 20, the points of graphic" && quote & "DummyFig" & quote into tDo
+         repeat with tI = 1 to trunc((tLong - tWhen) * 25) - 1
+            send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) + tI * 40 milliseconds
+         end repeat
+         break
+      case "prompt"
+         put "Emit.SetTarget" && quote & "prompt" & quote & ", sCasterX, sFloorY - 62, 20, the points of graphic" && quote & "CasterFig" & quote into tDo
+         break
+      default
+         put empty into tPts
+         repeat for each item tC in "tA,tB"
+            put value(tC) into tPt
+            put value("t" & char 1 of tPt) + char 2 to -1 of item 1 of tPt into tX
+            put "," & quote & round(tX) & comma & (sFloorY + item 2 of tPt) & quote after tPts
+         end repeat
+         put "get Emit.Fire(" & quote & tWhat & quote & tPts & "," & quote & "dummy" & quote & ")" into tDo
+   end switch
+   send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) milliseconds
+end repeat
+-- afterwards everything stands as it did
+put "global gXmasHome" & cr & "put item 1 of gXmasHome into sDummyMode" & cr & "put item 2 of gXmasHome into sDummyHome" & cr & "put empty into gXmasHome" into tDo
+put cr & "Emit.RemoveTarget" && quote & "friend" & quote & cr & "Emit.RemoveTarget" && quote & "prompt" & quote after tDo
+send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tLong * 1000) milliseconds

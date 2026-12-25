@@ -1,0 +1,119 @@
+-- THE TWELVE SCRIPTS OF CHRISTMAS, 6 of 12: A heart of lights
+-- Fourteen pink lights rise together in the shape of a heart.
+-- For the Energy Editor: Help > AI port on, then send this text to POST /run.
+-- Nothing here hurts: no splat, no knockback, and it costs nothing.
+
+-- THE POWERS
+Power.Make "heart light", "photon", "bit", 214
+Power.Set "heart light", "splat", 0
+Power.Set "heart light", "knockback", 0
+Power.Set "heart light", "shake", 0
+Power.Set "heart light", "flash", 0
+Power.Set "heart light", "distort", 0
+Power.Set "heart light", "afterburn", "none"
+Power.Set "heart light", "branchChance", 0
+Power.Set "heart light", "flicker", 0
+Power.Set "heart light", "smooth", 1
+Power.Set "heart light", "cost", 0
+Power.Set "heart light", "colorCore", "#FFD0E4"
+Power.Set "heart light", "colorGlow", "#FF70B0"
+Power.Set "heart light", "colorEdge", "#FF70B0"
+Power.Set "heart light", "sphere", "platonic"
+Power.Set "heart light", "solid", "octa"
+Power.Set "heart light", "radius", 6
+Power.Set "heart light", "spinY", 180
+Power.Set "heart light", "speed", 40
+Power.Set "heart light", "life", 2.6
+Power.Set "heart light", "trail", 0
+Power.Set "heart light", "rate", 5
+Power.Set "heart light", "dotSpeed", 25
+Power.Set "heart light", "dotLife", 0.7
+Power.Set "heart light", "glowWidth", 12
+Power.Set "heart light", "burstDots", 4
+Ed.FillList
+set the wholeMatches to true
+set the hilitedLine of field "PowerList" to lineOffset(sPower, the text of field "PowerList")
+set the wholeMatches to false
+Emit.Clear
+Ed.Status "6 of 12: A heart of lights"
+
+-- a scene still playing stops here, and everything goes back to its place
+global gXmasHome
+repeat for each line tLine in the pendingMessages
+   if item 3 of tLine is "DevServer.Exec" then cancel item 1 of tLine
+end repeat
+if gXmasHome is not empty then
+   put item 1 of gXmasHome into sDummyMode
+   put item 2 of gXmasHome into sDummyHome
+end if
+put sDummyMode & comma & sDummyHome into gXmasHome
+Emit.RemoveTarget "friend"
+Emit.RemoveTarget "prompt"
+
+-- THE SCENE: seconds | what | from | to
+put 4.5 into tLong
+put empty into tScene
+put "0.2|pose|cheer|3" & cr after tScene
+put "0.3|heart light|M1,-203|M1,-303" & cr after tScene
+put "0.3|heart light|M21,-230|M21,-330" & cr after tScene
+put "0.3|heart light|M64,-230|M64,-330" & cr after tScene
+put "0.3|heart light|M88,-192|M88,-292" & cr after tScene
+put "0.3|heart light|M64,-147|M64,-247" & cr after tScene
+put "0.3|heart light|M21,-108|M21,-208" & cr after tScene
+put "0.3|heart light|M1,-81|M1,-181" & cr after tScene
+put "0.3|heart light|M-1,-81|M-1,-181" & cr after tScene
+put "0.3|heart light|M-21,-108|M-21,-208" & cr after tScene
+put "0.3|heart light|M-64,-147|M-64,-247" & cr after tScene
+put "0.3|heart light|M-88,-192|M-88,-292" & cr after tScene
+put "0.3|heart light|M-64,-230|M-64,-330" & cr after tScene
+put "0.3|heart light|M-21,-230|M-21,-330" & cr after tScene
+put "0.3|heart light|M-1,-203|M-1,-303" & cr after tScene
+
+-- PLAY IT. P = Prompt's place, G = Glaze's, M = the middle between them; heights count from the floor.
+put sCasterX into tP
+put sDummyHome into tG
+put (tP + tG) / 2 into tM
+repeat for each line tLine in tScene
+   set the itemDel to "|"
+   put item 1 of tLine into tWhen
+   put item 2 of tLine into tWhat
+   put item 3 of tLine into tA
+   put item 4 of tLine into tB
+   set the itemDel to comma
+   switch tWhat
+      case "pose"
+         put "put" && quote & tA & quote && "into sCasterPose" & cr & "put sT +" && tB && "into sPoseUntil" into tDo
+         break
+      case "dummy"
+         put "put" && quote & tA & quote && "into sDummyMode" into tDo
+         break
+      case "near"
+         put "put sCasterX +" && tA && "into sDummyHome" into tDo
+         put tP + tA into tG
+         break
+      case "glaze"
+         -- a second target in Glaze's place: the light lands there and Glaze never flinches
+         -- (told again 25 times a second, so that the glow follows Glaze's jumps)
+         put "Emit.SetTarget" && quote & "friend" & quote & ", item 1 of Emit.Target(" & quote & "dummy" & quote & "), item 2 of Emit.Target(" & quote & "dummy" & quote & "), 20, the points of graphic" && quote & "DummyFig" & quote into tDo
+         repeat with tI = 1 to trunc((tLong - tWhen) * 25) - 1
+            send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) + tI * 40 milliseconds
+         end repeat
+         break
+      case "prompt"
+         put "Emit.SetTarget" && quote & "prompt" & quote & ", sCasterX, sFloorY - 62, 20, the points of graphic" && quote & "CasterFig" & quote into tDo
+         break
+      default
+         put empty into tPts
+         repeat for each item tC in "tA,tB"
+            put value(tC) into tPt
+            put value("t" & char 1 of tPt) + char 2 to -1 of item 1 of tPt into tX
+            put "," & quote & round(tX) & comma & (sFloorY + item 2 of tPt) & quote after tPts
+         end repeat
+         put "get Emit.Fire(" & quote & tWhat & quote & tPts & "," & quote & "dummy" & quote & ")" into tDo
+   end switch
+   send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) milliseconds
+end repeat
+-- afterwards everything stands as it did
+put "global gXmasHome" & cr & "put item 1 of gXmasHome into sDummyMode" & cr & "put item 2 of gXmasHome into sDummyHome" & cr & "put empty into gXmasHome" into tDo
+put cr & "Emit.RemoveTarget" && quote & "friend" & quote & cr & "Emit.RemoveTarget" && quote & "prompt" & quote after tDo
+send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tLong * 1000) milliseconds

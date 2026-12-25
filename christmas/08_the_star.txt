@@ -1,0 +1,170 @@
+-- THE TWELVE SCRIPTS OF CHRISTMAS, 8 of 12: The star
+-- A gold star climbs slowly over them, then its light touches both.
+-- For the Energy Editor: Help > AI port on, then send this text to POST /run.
+-- Nothing here hurts: no splat, no knockback, and it costs nothing.
+
+-- THE POWERS
+Power.Make "christmas star", "photon", "ball", 1210
+Power.Set "christmas star", "splat", 0
+Power.Set "christmas star", "knockback", 0
+Power.Set "christmas star", "shake", 0
+Power.Set "christmas star", "flash", 0
+Power.Set "christmas star", "distort", 0
+Power.Set "christmas star", "afterburn", "none"
+Power.Set "christmas star", "branchChance", 0
+Power.Set "christmas star", "flicker", 0
+Power.Set "christmas star", "smooth", 1
+Power.Set "christmas star", "cost", 0
+Power.Set "christmas star", "colorCore", "#FFFFE8"
+Power.Set "christmas star", "colorGlow", "#FFD040"
+Power.Set "christmas star", "colorEdge", "#FFD040"
+Power.Set "christmas star", "sphere", "platonic"
+Power.Set "christmas star", "solid", "octa"
+Power.Set "christmas star", "radius", 26
+Power.Set "christmas star", "spinY", 70
+Power.Set "christmas star", "tilt", 10
+Power.Set "christmas star", "perspective", 0.4
+Power.Set "christmas star", "pulse", 0.15
+Power.Set "christmas star", "speed", 75
+Power.Set "christmas star", "life", 3.2
+Power.Set "christmas star", "trail", 16
+Power.Set "christmas star", "charge", 0
+Power.Set "christmas star", "rate", 40
+Power.Set "christmas star", "dotSpeed", 60
+Power.Set "christmas star", "dotLife", 1.1
+Power.Set "christmas star", "glowWidth", 22
+Power.Set "christmas star", "coreWidth", 3
+Power.Set "christmas star", "burstDots", 0
+Power.Set "christmas star", "onEnd", "star opens"
+Power.Make "star opens", "photon", "burst", 1211
+Power.Set "star opens", "splat", 0
+Power.Set "star opens", "knockback", 0
+Power.Set "star opens", "shake", 0
+Power.Set "star opens", "flash", 0
+Power.Set "star opens", "distort", 0
+Power.Set "star opens", "afterburn", "none"
+Power.Set "star opens", "branchChance", 0
+Power.Set "star opens", "flicker", 0
+Power.Set "star opens", "smooth", 1
+Power.Set "star opens", "cost", 0
+Power.Set "star opens", "colorCore", "#FFFFFF"
+Power.Set "star opens", "colorGlow", "#FFD040"
+Power.Set "star opens", "colorEdge", "#FFD040"
+Power.Set "star opens", "rays", 8
+Power.Set "star opens", "radius", 30
+Power.Set "star opens", "growth", 40
+Power.Set "star opens", "life", 2.6
+Power.Set "star opens", "burstDots", 50
+Power.Set "star opens", "dotSpeed", 120
+Power.Set "star opens", "dotGravity", 40
+Power.Set "star opens", "dotLife", 2
+Power.Set "star opens", "rate", 20
+Power.Set "star opens", "coreWidth", 3
+Power.Set "star opens", "glowWidth", 20
+Power.Make "starlight", "photon", "strike", 1212
+Power.Set "starlight", "splat", 0
+Power.Set "starlight", "knockback", 0
+Power.Set "starlight", "shake", 0
+Power.Set "starlight", "flash", 0
+Power.Set "starlight", "distort", 0
+Power.Set "starlight", "afterburn", "radiant"
+Power.Set "starlight", "branchChance", 0
+Power.Set "starlight", "flicker", 0
+Power.Set "starlight", "smooth", 1
+Power.Set "starlight", "cost", 0
+Power.Set "starlight", "colorCore", "#FFFFE8"
+Power.Set "starlight", "colorGlow", "#FFD040"
+Power.Set "starlight", "colorEdge", "#FFD040"
+Power.Set "starlight", "life", 2.2
+Power.Set "starlight", "segments", 2
+Power.Set "starlight", "jitter", 0
+Power.Set "starlight", "coreWidth", 2
+Power.Set "starlight", "glowWidth", 26
+Power.Set "starlight", "glowFade", 75
+Power.Set "starlight", "rate", 30
+Power.Set "starlight", "dotSpeed", 70
+Power.Set "starlight", "dotGravity", -90
+Power.Set "starlight", "dotLife", 1.6
+Power.Set "starlight", "dotSize", 2
+Power.Set "starlight", "burstDots", 30
+Power.Set "starlight", "afterburnTime", 2.6
+Ed.FillList
+set the wholeMatches to true
+set the hilitedLine of field "PowerList" to lineOffset(sPower, the text of field "PowerList")
+set the wholeMatches to false
+Emit.Clear
+Ed.Status "8 of 12: The star"
+
+-- a scene still playing stops here, and everything goes back to its place
+global gXmasHome
+repeat for each line tLine in the pendingMessages
+   if item 3 of tLine is "DevServer.Exec" then cancel item 1 of tLine
+end repeat
+if gXmasHome is not empty then
+   put item 1 of gXmasHome into sDummyMode
+   put item 2 of gXmasHome into sDummyHome
+end if
+put sDummyMode & comma & sDummyHome into gXmasHome
+Emit.RemoveTarget "friend"
+Emit.RemoveTarget "prompt"
+
+-- THE SCENE: seconds | what | from | to
+put 6.5 into tLong
+put empty into tScene
+put "0|pose|cast|1" & cr after tScene
+put "0.1|christmas star|P20,-80|M0,-300" & cr after tScene
+put "3.4|glaze" & cr after tScene
+put "3.4|prompt" & cr after tScene
+put "3.6|starlight|G0,-62|G0,-62" & cr after tScene
+put "3.8|starlight|P0,-62|P0,-62" & cr after tScene
+put "3.6|pose|cheer|2.6" & cr after tScene
+put "3.8|dummy|jump" & cr after tScene
+
+-- PLAY IT. P = Prompt's place, G = Glaze's, M = the middle between them; heights count from the floor.
+put sCasterX into tP
+put sDummyHome into tG
+put (tP + tG) / 2 into tM
+repeat for each line tLine in tScene
+   set the itemDel to "|"
+   put item 1 of tLine into tWhen
+   put item 2 of tLine into tWhat
+   put item 3 of tLine into tA
+   put item 4 of tLine into tB
+   set the itemDel to comma
+   switch tWhat
+      case "pose"
+         put "put" && quote & tA & quote && "into sCasterPose" & cr & "put sT +" && tB && "into sPoseUntil" into tDo
+         break
+      case "dummy"
+         put "put" && quote & tA & quote && "into sDummyMode" into tDo
+         break
+      case "near"
+         put "put sCasterX +" && tA && "into sDummyHome" into tDo
+         put tP + tA into tG
+         break
+      case "glaze"
+         -- a second target in Glaze's place: the light lands there and Glaze never flinches
+         -- (told again 25 times a second, so that the glow follows Glaze's jumps)
+         put "Emit.SetTarget" && quote & "friend" & quote & ", item 1 of Emit.Target(" & quote & "dummy" & quote & "), item 2 of Emit.Target(" & quote & "dummy" & quote & "), 20, the points of graphic" && quote & "DummyFig" & quote into tDo
+         repeat with tI = 1 to trunc((tLong - tWhen) * 25) - 1
+            send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) + tI * 40 milliseconds
+         end repeat
+         break
+      case "prompt"
+         put "Emit.SetTarget" && quote & "prompt" & quote & ", sCasterX, sFloorY - 62, 20, the points of graphic" && quote & "CasterFig" & quote into tDo
+         break
+      default
+         put empty into tPts
+         repeat for each item tC in "tA,tB"
+            put value(tC) into tPt
+            put value("t" & char 1 of tPt) + char 2 to -1 of item 1 of tPt into tX
+            put "," & quote & round(tX) & comma & (sFloorY + item 2 of tPt) & quote after tPts
+         end repeat
+         put "get Emit.Fire(" & quote & tWhat & quote & tPts & "," & quote & "dummy" & quote & ")" into tDo
+   end switch
+   send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) milliseconds
+end repeat
+-- afterwards everything stands as it did
+put "global gXmasHome" & cr & "put item 1 of gXmasHome into sDummyMode" & cr & "put item 2 of gXmasHome into sDummyHome" & cr & "put empty into gXmasHome" into tDo
+put cr & "Emit.RemoveTarget" && quote & "friend" & quote & cr & "Emit.RemoveTarget" && quote & "prompt" & quote after tDo
+send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tLong * 1000) milliseconds
