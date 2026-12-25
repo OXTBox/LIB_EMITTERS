@@ -1,0 +1,140 @@
+-- THE TWELVE SCRIPTS OF CHRISTMAS, 3 of 12: The big hug
+-- Glaze comes close, Prompt opens both arms, and warm rings close round the two of them.
+-- For the Energy Editor: Help > AI port on, then send this text to POST /run.
+-- Nothing here hurts: no splat, no knockback, and it costs nothing.
+
+-- THE POWERS
+Power.Make "big hug", "photon", "wave", 1203
+Power.Set "big hug", "splat", 0
+Power.Set "big hug", "knockback", 0
+Power.Set "big hug", "shake", 0
+Power.Set "big hug", "flash", 0
+Power.Set "big hug", "distort", 0
+Power.Set "big hug", "afterburn", "none"
+Power.Set "big hug", "branchChance", 0
+Power.Set "big hug", "flicker", 0
+Power.Set "big hug", "smooth", 1
+Power.Set "big hug", "cost", 0
+Power.Set "big hug", "colorCore", "#FFE0C0"
+Power.Set "big hug", "colorGlow", "#FF9060"
+Power.Set "big hug", "colorEdge", "#FF70B0"
+Power.Set "big hug", "arc", 360
+Power.Set "big hug", "radius", 16
+Power.Set "big hug", "growth", 26
+Power.Set "big hug", "rings", 3
+Power.Set "big hug", "ringGap", 16
+Power.Set "big hug", "life", 3.2
+Power.Set "big hug", "jitter", 2
+Power.Set "big hug", "jitterHz", 3
+Power.Set "big hug", "segments", 48
+Power.Set "big hug", "glowWidth", 16
+Power.Set "big hug", "rate", 25
+Power.Set "big hug", "dotSpeed", 40
+Power.Set "big hug", "dotGravity", -40
+Power.Set "big hug", "dotLife", 1.2
+Power.Make "hug glow", "photon", "strike", 1204
+Power.Set "hug glow", "splat", 0
+Power.Set "hug glow", "knockback", 0
+Power.Set "hug glow", "shake", 0
+Power.Set "hug glow", "flash", 0
+Power.Set "hug glow", "distort", 0
+Power.Set "hug glow", "afterburn", "radiant"
+Power.Set "hug glow", "branchChance", 0
+Power.Set "hug glow", "flicker", 0
+Power.Set "hug glow", "smooth", 1
+Power.Set "hug glow", "cost", 0
+Power.Set "hug glow", "colorCore", "#FFE8D0"
+Power.Set "hug glow", "colorGlow", "#FF9060"
+Power.Set "hug glow", "colorEdge", "#FF70B0"
+Power.Set "hug glow", "life", 0.1
+Power.Set "hug glow", "segments", 2
+Power.Set "hug glow", "jitter", 0
+Power.Set "hug glow", "coreWidth", 2
+Power.Set "hug glow", "glowWidth", 14
+Power.Set "hug glow", "glowLayers", 1
+Power.Set "hug glow", "rate", 0
+Power.Set "hug glow", "burstDots", 12
+Power.Set "hug glow", "dotSpeed", 60
+Power.Set "hug glow", "dotGravity", -60
+Power.Set "hug glow", "dotLife", 1.4
+Power.Set "hug glow", "afterburnTime", 3.4
+Ed.FillList
+set the wholeMatches to true
+set the hilitedLine of field "PowerList" to lineOffset(sPower, the text of field "PowerList")
+set the wholeMatches to false
+Emit.Clear
+Ed.Status "3 of 12: The big hug"
+
+-- a scene still playing stops here, and everything goes back to its place
+global gXmasHome
+repeat for each line tLine in the pendingMessages
+   if item 3 of tLine is "DevServer.Exec" then cancel item 1 of tLine
+end repeat
+if gXmasHome is not empty then
+   put item 1 of gXmasHome into sDummyMode
+   put item 2 of gXmasHome into sDummyHome
+end if
+put sDummyMode & comma & sDummyHome into gXmasHome
+put "stand" into sDummyMode
+Emit.RemoveTarget "friend"
+Emit.RemoveTarget "prompt"
+
+-- THE SCENE: seconds | what | from | to
+put 5.5 into tLong
+put empty into tScene
+put "0|near|32" & cr after tScene
+put "0.1|pose|beam|4.4" & cr after tScene
+put "0.5|glaze" & cr after tScene
+put "0.5|prompt" & cr after tScene
+put "0.6|big hug|P16,-60|P60,-60" & cr after tScene
+put "0.6|hug glow|G0,-62|G0,-62" & cr after tScene
+put "0.65|hug glow|P0,-62|P0,-62" & cr after tScene
+
+-- PLAY IT. P = Prompt's place, G = Glaze's, M = the middle between them; heights count from the floor.
+put sCasterX into tP
+put sDummyHome into tG
+put (tP + tG) / 2 into tM
+repeat for each line tLine in tScene
+   set the itemDel to "|"
+   put item 1 of tLine into tWhen
+   put item 2 of tLine into tWhat
+   put item 3 of tLine into tA
+   put item 4 of tLine into tB
+   set the itemDel to comma
+   switch tWhat
+      case "pose"
+         put "put" && quote & tA & quote && "into sCasterPose" & cr & "put sT +" && tB && "into sPoseUntil" into tDo
+         break
+      case "dummy"
+         put "put" && quote & tA & quote && "into sDummyMode" into tDo
+         break
+      case "near"
+         put "put sCasterX +" && tA && "into sDummyHome" into tDo
+         put tP + tA into tG
+         break
+      case "glaze"
+         -- a second target in Glaze's place: the light lands there and Glaze never flinches
+         -- (told again 25 times a second, so that the glow follows Glaze's jumps)
+         put "Emit.SetTarget" && quote & "friend" & quote & ", item 1 of Emit.Target(" & quote & "dummy" & quote & "), item 2 of Emit.Target(" & quote & "dummy" & quote & "), 20, the points of graphic" && quote & "DummyFig" & quote into tDo
+         repeat with tI = 1 to trunc((tLong - tWhen) * 25) - 1
+            send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) + tI * 40 milliseconds
+         end repeat
+         break
+      case "prompt"
+         put "Emit.SetTarget" && quote & "prompt" & quote & ", sCasterX, sFloorY - 62, 20, the points of graphic" && quote & "CasterFig" & quote into tDo
+         break
+      default
+         put empty into tPts
+         repeat for each item tC in "tA,tB"
+            put value(tC) into tPt
+            put value("t" & char 1 of tPt) + char 2 to -1 of item 1 of tPt into tX
+            put "," & quote & round(tX) & comma & (sFloorY + item 2 of tPt) & quote after tPts
+         end repeat
+         put "get Emit.Fire(" & quote & tWhat & quote & tPts & "," & quote & "dummy" & quote & ")" into tDo
+   end switch
+   send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) milliseconds
+end repeat
+-- afterwards everything stands as it did
+put "global gXmasHome" & cr & "put item 1 of gXmasHome into sDummyMode" & cr & "put item 2 of gXmasHome into sDummyHome" & cr & "put empty into gXmasHome" into tDo
+put cr & "Emit.RemoveTarget" && quote & "friend" & quote & cr & "Emit.RemoveTarget" && quote & "prompt" & quote after tDo
+send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tLong * 1000) milliseconds

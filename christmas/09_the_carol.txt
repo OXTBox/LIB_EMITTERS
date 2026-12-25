@@ -1,0 +1,143 @@
+-- THE TWELVE SCRIPTS OF CHRISTMAS, 9 of 12: The carol
+-- They sing to each other: gold rings from one, green rings from the other.
+-- For the Energy Editor: Help > AI port on, then send this text to POST /run.
+-- Nothing here hurts: no splat, no knockback, and it costs nothing.
+
+-- THE POWERS
+Power.Make "carol gold", "photon", "wave", 1213
+Power.Set "carol gold", "splat", 0
+Power.Set "carol gold", "knockback", 0
+Power.Set "carol gold", "shake", 0
+Power.Set "carol gold", "flash", 0
+Power.Set "carol gold", "distort", 0
+Power.Set "carol gold", "afterburn", "none"
+Power.Set "carol gold", "branchChance", 0
+Power.Set "carol gold", "flicker", 0
+Power.Set "carol gold", "smooth", 1
+Power.Set "carol gold", "cost", 0
+Power.Set "carol gold", "colorCore", "#FFF4C0"
+Power.Set "carol gold", "colorGlow", "#FFD040"
+Power.Set "carol gold", "colorEdge", "#FFD040"
+Power.Set "carol gold", "arc", 80
+Power.Set "carol gold", "radius", 10
+Power.Set "carol gold", "growth", 150
+Power.Set "carol gold", "rings", 4
+Power.Set "carol gold", "ringGap", 20
+Power.Set "carol gold", "life", 2
+Power.Set "carol gold", "jitter", 4
+Power.Set "carol gold", "jitterHz", 5
+Power.Set "carol gold", "segments", 30
+Power.Set "carol gold", "glowWidth", 9
+Power.Set "carol gold", "coreWidth", 2
+Power.Set "carol gold", "rate", 16
+Power.Set "carol gold", "dotSpeed", 30
+Power.Set "carol gold", "dotGravity", -60
+Power.Set "carol gold", "dotLife", 1
+Power.Make "carol green", "photon", "wave", 1214
+Power.Set "carol green", "splat", 0
+Power.Set "carol green", "knockback", 0
+Power.Set "carol green", "shake", 0
+Power.Set "carol green", "flash", 0
+Power.Set "carol green", "distort", 0
+Power.Set "carol green", "afterburn", "none"
+Power.Set "carol green", "branchChance", 0
+Power.Set "carol green", "flicker", 0
+Power.Set "carol green", "smooth", 1
+Power.Set "carol green", "cost", 0
+Power.Set "carol green", "colorCore", "#D0FFD8"
+Power.Set "carol green", "colorGlow", "#40E070"
+Power.Set "carol green", "colorEdge", "#40E070"
+Power.Set "carol green", "arc", 80
+Power.Set "carol green", "radius", 10
+Power.Set "carol green", "growth", 150
+Power.Set "carol green", "rings", 4
+Power.Set "carol green", "ringGap", 20
+Power.Set "carol green", "life", 2
+Power.Set "carol green", "jitter", 4
+Power.Set "carol green", "jitterHz", 5
+Power.Set "carol green", "segments", 30
+Power.Set "carol green", "glowWidth", 9
+Power.Set "carol green", "coreWidth", 2
+Power.Set "carol green", "rate", 16
+Power.Set "carol green", "dotSpeed", 30
+Power.Set "carol green", "dotGravity", -60
+Power.Set "carol green", "dotLife", 1
+Ed.FillList
+set the wholeMatches to true
+set the hilitedLine of field "PowerList" to lineOffset(sPower, the text of field "PowerList")
+set the wholeMatches to false
+Emit.Clear
+Ed.Status "9 of 12: The carol"
+
+-- a scene still playing stops here, and everything goes back to its place
+global gXmasHome
+repeat for each line tLine in the pendingMessages
+   if item 3 of tLine is "DevServer.Exec" then cancel item 1 of tLine
+end repeat
+if gXmasHome is not empty then
+   put item 1 of gXmasHome into sDummyMode
+   put item 2 of gXmasHome into sDummyHome
+end if
+put sDummyMode & comma & sDummyHome into gXmasHome
+put "stand" into sDummyMode
+Emit.RemoveTarget "friend"
+Emit.RemoveTarget "prompt"
+
+-- THE SCENE: seconds | what | from | to
+put 5.5 into tLong
+put empty into tScene
+put "0|pose|cheer|4.6" & cr after tScene
+put "0.1|carol gold|P10,-95|G0,-140" & cr after tScene
+put "0.9|carol green|G-10,-95|P0,-140" & cr after tScene
+put "1.8|carol gold|P10,-95|G0,-140" & cr after tScene
+put "2.6|carol green|G-10,-95|P0,-140" & cr after tScene
+put "2.6|dummy|jump" & cr after tScene
+
+-- PLAY IT. P = Prompt's place, G = Glaze's, M = the middle between them; heights count from the floor.
+put sCasterX into tP
+put sDummyHome into tG
+put (tP + tG) / 2 into tM
+repeat for each line tLine in tScene
+   set the itemDel to "|"
+   put item 1 of tLine into tWhen
+   put item 2 of tLine into tWhat
+   put item 3 of tLine into tA
+   put item 4 of tLine into tB
+   set the itemDel to comma
+   switch tWhat
+      case "pose"
+         put "put" && quote & tA & quote && "into sCasterPose" & cr & "put sT +" && tB && "into sPoseUntil" into tDo
+         break
+      case "dummy"
+         put "put" && quote & tA & quote && "into sDummyMode" into tDo
+         break
+      case "near"
+         put "put sCasterX +" && tA && "into sDummyHome" into tDo
+         put tP + tA into tG
+         break
+      case "glaze"
+         -- a second target in Glaze's place: the light lands there and Glaze never flinches
+         -- (told again 25 times a second, so that the glow follows Glaze's jumps)
+         put "Emit.SetTarget" && quote & "friend" & quote & ", item 1 of Emit.Target(" & quote & "dummy" & quote & "), item 2 of Emit.Target(" & quote & "dummy" & quote & "), 20, the points of graphic" && quote & "DummyFig" & quote into tDo
+         repeat with tI = 1 to trunc((tLong - tWhen) * 25) - 1
+            send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) + tI * 40 milliseconds
+         end repeat
+         break
+      case "prompt"
+         put "Emit.SetTarget" && quote & "prompt" & quote & ", sCasterX, sFloorY - 62, 20, the points of graphic" && quote & "CasterFig" & quote into tDo
+         break
+      default
+         put empty into tPts
+         repeat for each item tC in "tA,tB"
+            put value(tC) into tPt
+            put value("t" & char 1 of tPt) + char 2 to -1 of item 1 of tPt into tX
+            put "," & quote & round(tX) & comma & (sFloorY + item 2 of tPt) & quote after tPts
+         end repeat
+         put "get Emit.Fire(" & quote & tWhat & quote & tPts & "," & quote & "dummy" & quote & ")" into tDo
+   end switch
+   send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) milliseconds
+end repeat
+-- afterwards everything stands as it did
+put "global gXmasHome" & cr & "put item 1 of gXmasHome into sDummyMode" & cr & "put item 2 of gXmasHome into sDummyHome" & cr & "put empty into gXmasHome" into tDo
+put cr & "Emit.RemoveTarget" && quote & "friend" & quote & cr & "Emit.RemoveTarget" && quote & "prompt" & quote after tDo
+send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tLong * 1000) milliseconds

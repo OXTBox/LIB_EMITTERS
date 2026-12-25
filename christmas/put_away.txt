@@ -1,0 +1,30 @@
+-- PUT AWAY: takes the powers of the twelve Christmas scripts out of the list again.
+-- Files are not touched: one that you saved comes back when the editor starts.
+Power.Delete "big hug"
+Power.Delete "candle light"
+Power.Delete "carol gold"
+Power.Delete "carol green"
+Power.Delete "christmas star"
+Power.Delete "confetti blue"
+Power.Delete "confetti gold"
+Power.Delete "confetti green"
+Power.Delete "confetti red"
+Power.Delete "garland"
+Power.Delete "gift box"
+Power.Delete "gift opens"
+Power.Delete "healing light"
+Power.Delete "heart light"
+Power.Delete "hug glow"
+Power.Delete "kind word"
+Power.Delete "mending rings"
+Power.Delete "snowflake"
+Power.Delete "soft puff"
+Power.Delete "star opens"
+Power.Delete "starlight"
+Power.Delete "warmth"
+if not Power.Exists(sPower) then Ed.Select line 1 of Power.List()
+Ed.FillList
+set the wholeMatches to true
+set the hilitedLine of field "PowerList" to lineOffset(sPower, the text of field "PowerList")
+set the wholeMatches to false
+Ed.Status "The Christmas powers are put away."

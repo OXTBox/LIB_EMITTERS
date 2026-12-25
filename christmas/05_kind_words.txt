@@ -1,0 +1,141 @@
+-- THE TWELVE SCRIPTS OF CHRISTMAS, 5 of 12: Kind words
+-- Small pink words wander over, one after another, and each lands as a little puff.
+-- For the Energy Editor: Help > AI port on, then send this text to POST /run.
+-- Nothing here hurts: no splat, no knockback, and it costs nothing.
+
+-- THE POWERS
+Power.Make "kind word", "photon", "bit", 1207
+Power.Set "kind word", "splat", 0
+Power.Set "kind word", "knockback", 0
+Power.Set "kind word", "shake", 0
+Power.Set "kind word", "flash", 0
+Power.Set "kind word", "distort", 0
+Power.Set "kind word", "afterburn", "none"
+Power.Set "kind word", "branchChance", 0
+Power.Set "kind word", "flicker", 0
+Power.Set "kind word", "smooth", 1
+Power.Set "kind word", "cost", 0
+Power.Set "kind word", "colorCore", "#FFE0F0"
+Power.Set "kind word", "colorGlow", "#FF70B0"
+Power.Set "kind word", "colorEdge", "#FF70B0"
+Power.Set "kind word", "sphere", "platonic"
+Power.Set "kind word", "solid", "octa"
+Power.Set "kind word", "radius", 8
+Power.Set "kind word", "spinY", 240
+Power.Set "kind word", "speed", 170
+Power.Set "kind word", "homing", 1
+Power.Set "kind word", "wander", 0.2
+Power.Set "kind word", "life", 5
+Power.Set "kind word", "trail", 9
+Power.Set "kind word", "rate", 14
+Power.Set "kind word", "dotSpeed", 25
+Power.Set "kind word", "dotLife", 0.6
+Power.Set "kind word", "glowWidth", 10
+Power.Set "kind word", "burstDots", 8
+Power.Set "kind word", "onHit", "soft puff"
+Power.Make "soft puff", "photon", "burst", 1208
+Power.Set "soft puff", "splat", 0
+Power.Set "soft puff", "knockback", 0
+Power.Set "soft puff", "shake", 0
+Power.Set "soft puff", "flash", 0
+Power.Set "soft puff", "distort", 0
+Power.Set "soft puff", "afterburn", "radiant"
+Power.Set "soft puff", "branchChance", 0
+Power.Set "soft puff", "flicker", 0
+Power.Set "soft puff", "smooth", 1
+Power.Set "soft puff", "cost", 0
+Power.Set "soft puff", "colorCore", "#FFE0F0"
+Power.Set "soft puff", "colorGlow", "#FF70B0"
+Power.Set "soft puff", "colorEdge", "#FF70B0"
+Power.Set "soft puff", "rays", 8
+Power.Set "soft puff", "radius", 4
+Power.Set "soft puff", "growth", 45
+Power.Set "soft puff", "life", 0.6
+Power.Set "soft puff", "burstDots", 16
+Power.Set "soft puff", "dotSpeed", 70
+Power.Set "soft puff", "dotGravity", -50
+Power.Set "soft puff", "dotLife", 1.1
+Power.Set "soft puff", "rate", 0
+Power.Set "soft puff", "glowWidth", 8
+Power.Set "soft puff", "afterburnTime", 1.6
+Ed.FillList
+set the wholeMatches to true
+set the hilitedLine of field "PowerList" to lineOffset(sPower, the text of field "PowerList")
+set the wholeMatches to false
+Emit.Clear
+Ed.Status "5 of 12: Kind words"
+
+-- a scene still playing stops here, and everything goes back to its place
+global gXmasHome
+repeat for each line tLine in the pendingMessages
+   if item 3 of tLine is "DevServer.Exec" then cancel item 1 of tLine
+end repeat
+if gXmasHome is not empty then
+   put item 1 of gXmasHome into sDummyMode
+   put item 2 of gXmasHome into sDummyHome
+end if
+put sDummyMode & comma & sDummyHome into gXmasHome
+put "stand" into sDummyMode
+Emit.RemoveTarget "friend"
+Emit.RemoveTarget "prompt"
+
+-- THE SCENE: seconds | what | from | to
+put 5.5 into tLong
+put empty into tScene
+put "0|glaze" & cr after tScene
+put "0|pose|cast|3.2" & cr after tScene
+put "0.2|kind word|P22,-70|G0,-150" & cr after tScene
+put "0.8|kind word|P22,-70|G0,-40" & cr after tScene
+put "1.4|kind word|P22,-70|G0,-190" & cr after tScene
+put "2.0|kind word|P22,-70|G0,-80" & cr after tScene
+put "2.6|kind word|P22,-70|G0,-130" & cr after tScene
+put "3.4|dummy|jump" & cr after tScene
+
+-- PLAY IT. P = Prompt's place, G = Glaze's, M = the middle between them; heights count from the floor.
+put sCasterX into tP
+put sDummyHome into tG
+put (tP + tG) / 2 into tM
+repeat for each line tLine in tScene
+   set the itemDel to "|"
+   put item 1 of tLine into tWhen
+   put item 2 of tLine into tWhat
+   put item 3 of tLine into tA
+   put item 4 of tLine into tB
+   set the itemDel to comma
+   switch tWhat
+      case "pose"
+         put "put" && quote & tA & quote && "into sCasterPose" & cr & "put sT +" && tB && "into sPoseUntil" into tDo
+         break
+      case "dummy"
+         put "put" && quote & tA & quote && "into sDummyMode" into tDo
+         break
+      case "near"
+         put "put sCasterX +" && tA && "into sDummyHome" into tDo
+         put tP + tA into tG
+         break
+      case "glaze"
+         -- a second target in Glaze's place: the light lands there and Glaze never flinches
+         -- (told again 25 times a second, so that the glow follows Glaze's jumps)
+         put "Emit.SetTarget" && quote & "friend" & quote & ", item 1 of Emit.Target(" & quote & "dummy" & quote & "), item 2 of Emit.Target(" & quote & "dummy" & quote & "), 20, the points of graphic" && quote & "DummyFig" & quote into tDo
+         repeat with tI = 1 to trunc((tLong - tWhen) * 25) - 1
+            send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) + tI * 40 milliseconds
+         end repeat
+         break
+      case "prompt"
+         put "Emit.SetTarget" && quote & "prompt" & quote & ", sCasterX, sFloorY - 62, 20, the points of graphic" && quote & "CasterFig" & quote into tDo
+         break
+      default
+         put empty into tPts
+         repeat for each item tC in "tA,tB"
+            put value(tC) into tPt
+            put value("t" & char 1 of tPt) + char 2 to -1 of item 1 of tPt into tX
+            put "," & quote & round(tX) & comma & (sFloorY + item 2 of tPt) & quote after tPts
+         end repeat
+         put "get Emit.Fire(" & quote & tWhat & quote & tPts & "," & quote & "dummy" & quote & ")" into tDo
+   end switch
+   send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tWhen * 1000) milliseconds
+end repeat
+-- afterwards everything stands as it did
+put "global gXmasHome" & cr & "put item 1 of gXmasHome into sDummyMode" & cr & "put item 2 of gXmasHome into sDummyHome" & cr & "put empty into gXmasHome" into tDo
+put cr & "Emit.RemoveTarget" && quote & "friend" & quote & cr & "Emit.RemoveTarget" && quote & "prompt" & quote after tDo
+send "DevServer.Exec URLDecode(" & quote & URLEncode(tDo) & quote & ")" to me in round(tLong * 1000) milliseconds
