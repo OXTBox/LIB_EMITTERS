@@ -2,7 +2,7 @@
 
 The Energy Editor, where you make and tune energy weapons drawn as lines (lightning, fire, plasma, sound), and SPELL SPLAT, a duel that uses them (0.9, early access).
 
-<!-- PICTURE SLOT: the Energy Editor with a lightning bolt hitting the dummy, sliders on the right -->
+![The Energy Editor: chain lightning hits the dummy, with the sliders on the right](screens/energy_editor.png)
 
 **You need:** an xTalk IDE such as OXT-Beyond, and [LIB_POWERBAR](https://github.com/OXTBox/LIB_POWERBAR) in the same folder as this repo. Optional: [LIB_DATA](https://github.com/OXTBox/LIB_DATA) beside them, to keep your own powers in Documents; [LIB_ig3d](https://github.com/OXTBox/LIB_ig3d) for the console (F4); [LIB_MCP](https://github.com/OXTBox/LIB_MCP) for Help > AI port. No 3D engine needed.
 
