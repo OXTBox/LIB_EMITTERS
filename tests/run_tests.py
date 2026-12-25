@@ -127,10 +127,40 @@ check('fire ball sets the dummy alight', run(setup + 'put Emit.Fire("fire ball",
 check('nothing hits its owner', run(setup + 'Emit.SetTarget "caster", 140, 290, 30, empty\nput Emit.Fire("photon burst", "140,290", "140,290", "caster", empty, false) into tId\nrepeat 5 times\nEmit.Step 1/30\nend repeat\nreturn Emit.Hits()'), lambda v: 'caster' not in v)
 
 check('shots meet in mid-air', run('Emit.Reset\nEmit.ClearTargets\nput Emit.Fire("photon bit", "100,300", "600,300", "PROMPT", empty, false) into tA\nput Emit.Fire("plasma ball", "600,300", "100,300", "GLAZE", empty, false) into tB\nput empty into tAll\nrepeat 40 times\nEmit.Step 1/60\nput Emit.Collide() into tC\nif tC is not empty then put Emit.Info(tA, "hit") & "," & Emit.Info(tB, "hit") & ";" after tAll\nend repeat\nreturn tAll'), 'mid-air,mid-air;')
+# ---------------------------------------------------------------- scenes (lib_scene): the state at any time, no window
+R = lambda f: open(os.path.join(LIB, f), encoding='utf-8').read()
+it.load(R('livecode/lib_scene.livecodescript'))
+check('lib_scene loads', it.load_errors, [])
+it.call('Act.LoadPoses', R('scenes/poses.txt'))
+for f in sorted(glob.glob(os.path.join(LIB, 'scenes/*.scene.txt'))):
+    n = os.path.basename(f)
+    call('Act.Load', R('scenes/' + n), 640)
+    check(f'{n}: nothing wrong', call('Act.Errors'), '')
+    low = lambda t, who: run(f'put Act.At("{who}", {t}) into tS\nput Act.Figure(tS, 0, 0) into tF\nput -999 into tLow\nrepeat for each line tL in tF["pts"]\nif tL is not empty then put max(tLow, item 2 of tL) into tLow\nend repeat\nreturn round(tS["lift"]) & "/" & tLow')
+    end = float(call('Act.Length'))
+    bad = []
+    for i in range(int(end * 5) + 1):
+        for who in call('Act.Actors').split('\n'):
+            lift, l = low(i / 5, who).split('/')
+            if lift == '0' and int(l) != 0:
+                bad.append((i / 5, who, l))
+    check(f'{n}: feet or knees stay on the floor', bad, [])
+call('Act.Load', R('scenes/meet_cute.scene.txt'), 640)
+has = lambda w, t: run(f'put Act.Thing("{w}", {t}) into tS\nreturn tS["by"]')
+x = lambda w, t: float(run(f'put Act.At("{w}", {t}) into tS\nreturn tS["x"]'))
+check('each starts with their own phone', (has('phoneP', 1), has('phoneG', 1)), ('PROMPT', 'GLAZE'))
+check('nobody has them when they fall', (has('phoneP', 4.6), has('phoneG', 4.6)), ('', ''))
+check('and ends with the other one', (has('phoneP', 24), has('phoneG', 24)), ('GLAZE', 'PROMPT'))
+check('they never walk through each other', all(x('PROMPT', t / 5) < x('GLAZE', t / 5) for t in range(122)), True)
+sheet = lambda *l: call('Act.Load', '\n'.join(l), 640) or call('Act.Errors')
+sheet('0 | A | place | x=10', 'with | A | dance |', '+1 | B | walk | to=5', '+1 | A | pose | pose=nothere')
+check('a sheet with mistakes says where', [l.split(':')[0] for l in call('Act.Errors').split('\n')], ['line 2', 'line 3', 'line 4'])
+sheet('0 | A | place | x=0', '+0 | A | walk | to=150', '+1 | A | say | text=a; dur=2', 'with +0.5 | A | say | text=b; dur=1', '+1 | A | turn | face=left')
+check('+ is after the beat, a walk goes 75 a second', [call('Act.LineTime', i) for i in (2, 3, 4, 5)], lambda v: [float(q) for q in v] == [0, 3, 3.5, 6])
 # ---------------------------------------------------------------- the console's words: every name is a handler, with those parameters
 import re
 defs = {}
-for f in ['energy_editor.livecodescript', 'livecode/lib_emitters.livecodescript', 'livecode/lib_duel.livecodescript']:
+for f in ['energy_editor.livecodescript', 'livecode/lib_emitters.livecodescript', 'livecode/lib_duel.livecodescript', 'livecode/lib_scene.livecodescript']:
     for m in re.finditer(r'^(command|on|function) ([A-Z]\w+\.\w+)(.*)$', open(os.path.join(LIB, f), encoding='utf-8').read(), re.M):
         defs[m[2]] = (m[1] == 'function', re.findall(r'\w+', m[3].split('--')[0]))
 for l in open(os.path.join(pw, 'console_words.txt'), encoding='utf-8'):

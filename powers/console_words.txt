@@ -47,3 +47,17 @@ call	Emit	Emit.LoadAll	Emit.LoadAll pUserFolder	no	yes		pUserFolder	reads every 
 call	Duel	Duel.NewMatch	Duel.NewMatch	no	yes			SPELL SPLAT: starts a new match (open the duel first).
 call	Duel	Duel.NewRound	Duel.NewRound	no	yes			SPELL SPLAT: starts a new round.
 call	Duel	Duel.TogglePause	Duel.TogglePause	no	yes			SPELL SPLAT: pauses, or goes on.
+call	Ed	Ed.SceneMode	Ed.SceneMode pOn	no	yes		pOn	shows the SCENE tab (true) or the powers (false).
+call	Ed	Ed.SceneOpen	Ed.SceneOpen pName	no	yes		pName	picks a scene in the SCENE tab: Ed.SceneOpen "meet cute"
+call	Ed	Ed.ScenePlay	Ed.ScenePlay	no	yes			plays the scene, or stops it.
+call	Act	Act.Load	Act.Load pText, pWidth	no	yes		pText	reads a cue sheet as the scene; the result is empty, or what is wrong, a line each.
+call	Act	Act.Errors	Act.Errors()	yes	yes			what is wrong with the cue sheet, a line each.
+call	Act	Act.Length	Act.Length()	yes	yes			the scene's length in seconds.
+call	Act	Act.Now	Act.Now()	yes	yes			the time in the scene.
+call	Act	Act.Seek	Act.Seek pT	no	yes		pT	goes to a time in the scene.
+call	Act	Act.Playing	Act.Playing()	yes	yes			true while the scene plays.
+call	Act	Act.Loop	Act.Loop pOn	no	yes		pOn	the scene starts again by itself, or not.
+call	Act	Act.Actors	Act.Actors()	yes	yes			the figures of the scene, one a line.
+call	Act	Act.Poses	Act.Poses()	yes	yes			the names of the poses, one a line.
+call	Act	Act.Pose	Act.Pose(pName)	yes	yes		pName	a pose's ten angles: lean, arms, legs, head (scenes/poses.txt).
+call	Act	Act.SetPose	Act.SetPose pName, pAngles	no	yes		pName	gives a pose new angles; the scene uses them when it is read again.

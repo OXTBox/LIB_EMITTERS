@@ -9,6 +9,7 @@ script "energy_editor"
 ## KEYS   Space fire (hold: beams last, balls charge)   Enter loop   . one frame (paused)
 ##        1-9 pick a power   M mutate (shift: big)   D new seed   A / B snapshots   Tab next tab
 ##        Up / Down in the list pick a power   H help   Escape pause   F4 or ` console
+## SCENE  the tab beside POWERS: figures act out a cue sheet (scenes/README.md); Space plays it
 ## MOUSE  click the stage = fire at that spot; click a row's name = back to the element/form value
 ## NEEDS  livecode/lib_emitters.livecodescript (beside this file); LIB_DATA if found (saves go to
 ##        Documents/Data/Emitters/Powers), else LIB_EMITTERS/powers/user
@@ -36,12 +37,14 @@ constant kGrid = "26,32,46"
 constant kFloor = "90,96,120"
 constant kPrompt = "0,230,255"
 constant kGlaze = "255,70,220"
+constant kAngles = "lean,back arm,back forearm,front arm,front forearm,back thigh,back shin,front thigh,front shin,head"
 constant kPort = 8773        -- LIB_PORTS/ports.tsv
 
 local sPower, sTab, sLoop, sPaused, sSlow, sLastMS, sT, sFrames, sFpsAt, sFps
 local sUserFolder, sLocks, sSnapA, sSnapB, sShowing, sPopupFor, sHelpOn, sPortMine, sConReady, sConDrag
 local sCasterX, sDummyHome, sDummyX, sDummyMode, sDummyKick, sDummyRecoil, sFloorY
 local sCasterA, sCasterPose, sPoseUntil, sCastAt, sCastTo, sCastHeld, sHeld, sSpaceDown
+local sSceneOn, sScene, sSceneText, sSceneFolder, sSceneAway, sScenePose, sSceneLine, sSceneShown, sScenePowers, sScenePowersIn
 local sLoopWait, sStepOnce, sGridPts, sFloorPts, sBent, sEscMS, sBudgetAt, sDistance, sBuilt, sAboutAt
 
 -------------------------------------------------------------------- open and close
@@ -59,8 +62,10 @@ on preOpenStack
    start using stack tLib
    Ed.UseLib Ed.Projects() & "/LIB_POWERBAR/livecode/lib_powerbar.livecodescript"
    Ed.UseLib Ed.Folder() & "/livecode/lib_duel.livecodescript"
+   Ed.UseLib Ed.Folder() & "/livecode/lib_scene.livecodescript"
    Ed.UseData
    Emit.LoadAll sUserFolder
+   Ed.SceneFiles
    Duel.Init Ed.Folder(), Ed.Projects() & "/LIB_POWERBAR"
    if sBuilt is not true then Ed.Build
    put true into sBuilt
@@ -94,6 +99,7 @@ on openCard
             Emit.SetStage kStageL, kStageT, kStageL + kStageW, kStageT + kStageH, sFloorY
             Draw.Begin "Stage"
             Ed.PlacePosts
+            if sSceneOn is true then Emit.ClearTargets
          end if
          Ed.StartTick
          break
@@ -312,7 +318,9 @@ command Ed.Build
    set the backgroundColor of it to empty
    set the visible of it to false
    -- left: the powers
-   get Ed.Label("PowersTitle", "POWERS", "8,30,228,48", empty, kAccent)
+   -- two tabs over the left list: the powers, and the scenes
+   Ed.BuildMode "POWERS", "8,28,116,48"
+   Ed.BuildMode "SCENE", "120,28,228,48"
    put Ed.Make("field", "PowerList", "8,50,228,520") into tF
    set the listBehavior of tF to true
    set the lockText of tF to true
@@ -378,6 +386,7 @@ command Ed.Build
    put Ed.Label("PauseNote", "PAUSED   Escape goes on   . steps one frame", (kStageL + 160) & comma & (kStageT + 8) & comma & (kStageL + 480) & comma & (kStageT + 26), empty, kInk) into tF
    set the textAlign of tF to "center"
    set the visible of tF to false
+   Ed.BuildScene
    Ed.BuildConsole
    Ed.BuildOtherCards
    go card "Editor"
@@ -385,6 +394,7 @@ command Ed.Build
    -- the effects pool sits in the stage group, over the figures
    Draw.Begin "Stage"
    put "LOOK" into sTab
+   Ed.ShowMode
    Ed.ShowTab "LOOK"
    Ed.FillList
    if Power.Exists("fire ball") then
@@ -625,6 +635,7 @@ function Ed.AboutText
    put "  - COST / COOLDOWN / CAST sit in the green strip; the cost table under the stage lists every power." & cr after tT
    put "  - M mutates the unlocked numbers, D gives a new seed (a new shape, same numbers), A / B keep two versions to compare." & cr after tT
    put "  - Save writes the power to your Data folder (Emitters/Powers); Revert reads it back." & cr after tT
+   put "  - The SCENE tab: the two figures act out a cue sheet of plain lines (who, does what, when). Change a line and press PLAY." & cr after tT
    put "  - Escape pauses (period then steps one frame); H shows the keys." & cr after tT
    put "  - F4 (or View > Console) opens a line to type xTalk in: Power. and Tab lists the calls. Help > AI port lets an AI on this computer do the same." & cr & cr after tT
    put "TELL US: was it fun, which powers look right, which look wrong? https://github.com/OXTBox/LIB_EMITTERS/issues" after tT
@@ -632,7 +643,7 @@ function Ed.AboutText
 end Ed.AboutText
 
 function Ed.HelpText
-   return "KEYS" & cr & cr & "Space        fire (hold: beams last, balls charge)" & cr & "Enter        loop on / off" & cr & ".            one frame (when paused)" & cr & "1 - 9        pick a power (Up / Down in the list too)" & cr & "M / shift-M  mutate a little / a lot" & cr & "D            new seed" & cr & "A / B        keep this version as A / B" & cr & "Tab          next tab" & cr & "Escape       pause" & cr & "F4 or `      console" & cr & "H            this help (a click here closes it)" & cr & cr & "Click the stage to fire at a spot." & cr & "Click a row's name: back to the element / form value."
+   return "KEYS" & cr & cr & "Space        fire (hold: beams last, balls charge)" & cr & "Enter        loop on / off" & cr & ".            one frame (when paused)" & cr & "1 - 9        pick a power (Up / Down in the list too)" & cr & "M / shift-M  mutate a little / a lot" & cr & "D            new seed" & cr & "A / B        keep this version as A / B" & cr & "Tab          next tab" & cr & "Escape       pause" & cr & "F4 or `      console" & cr & "H            this help (a click here closes it)" & cr & cr & "SCENE tab: Space plays, . one frame, Enter loop." & cr & "Click the stage to fire at a spot." & cr & "Click a row's name: back to the element / form value."
 end Ed.HelpText
 
 -------------------------------------------------------------------- showing a power
@@ -803,6 +814,10 @@ end Ed.Tick
 command Ed.Frame pDT
    local tTo, tHits, tL, tFig, tA, tLift, tDummyA, tPhase, tChest, tId, tAlive, tPts
    add pDT to sT
+   if sSceneOn is true then
+      Ed.SceneFrame pDT
+      exit Ed.Frame
+   end if
    -- Space let go: beams end, charged balls fly
    if sSpaceDown is true and not (32 is among the items of keysDown()) then
       put false into sSpaceDown
@@ -931,6 +946,7 @@ end Ed.ShowBudget
 -- start a cast: the wind-up pose, then the power leaves the hand after castTime
 command Ed.Fire pTo, pHeld
    local tForm
+   if sSceneOn is true then exit Ed.Fire
    if sPower is empty or sCastAt is not empty or sHeld is not empty then exit Ed.Fire
    put Power.Get(sPower, "form") into tForm
    if tForm is "beam" then
@@ -963,15 +979,19 @@ end functionKey
 on keyDown pKey
    if Ed.Typing() then pass keyDown
    if the short name of this card is not "Editor" then pass keyDown
+   -- the scene has its own few keys; the power keys would work unseen
+   if sSceneOn is true and pKey is not among the items of " ,.,h,`" then exit keyDown
    switch pKey
       case space
-         if sSpaceDown is not true then
+         if sSceneOn is true then
+            Ed.ScenePlay
+         else if sSpaceDown is not true then
             put true into sSpaceDown
             Ed.Fire empty, true
          end if
          break
       case "."
-         put true into sStepOnce
+         Ed.StepOnce
          break
       case "m"
          if the shiftKey is down then
@@ -1019,6 +1039,7 @@ end enterKey
 
 on tabKey
    if Ed.Typing() or the short name of this card is not "Editor" then pass tabKey
+   if sSceneOn is true then exit tabKey
    set the itemDel to comma
    get itemOffset(sTab, kTabs)
    if it >= the number of items of kTabs then
@@ -1089,7 +1110,26 @@ on Ed.PickLit
    set the defaultStack to tOld
 end Ed.PickLit
 
+command Ed.StepOnce
+   if sSceneOn is true then
+      Act.Stop
+      Act.Seek Act.Now() + 1 / 30
+      Ed.SceneClock
+   else
+      put true into sStepOnce
+   end if
+end Ed.StepOnce
+
 command Ed.ToggleLoop
+   if sSceneOn is true then
+      Act.Loop not Act.Looping()
+      if Act.Looping() then
+         set the label of button "Sc_Loop" to "LOOP: on"
+      else
+         set the label of button "Sc_Loop" to "LOOP: off"
+      end if
+      exit Ed.ToggleLoop
+   end if
    put not (sLoop is true) into sLoop
    if sLoop then
       set the label of button "Btn_Loop" to "LOOP: on"
@@ -1256,6 +1296,481 @@ command Ed.ConsoleTo pLeft, pTop
    set the topLeft of tG to round(pLeft) & comma & round(pTop)
 end Ed.ConsoleTo
 
+-------------------------------------------------------------------- scenes: the tab beside POWERS (lib_scene does the acting)
+
+command Ed.BuildMode pName, pRect
+   local tG
+   put Ed.Make("graphic", "Mode_" & pName, pRect) into tG
+   set the style of tG to "rectangle"
+   set the opaque of tG to true
+   set the filled of tG to true
+   set the lineSize of tG to 1
+   set the showName of tG to true
+   set the label of tG to pName
+   set the textSize of tG to 11
+   set the textColor of tG to kText
+end Ed.BuildMode
+
+command Ed.ShowMode
+   if sSceneOn is true then
+      set the backgroundColor of graphic "Mode_SCENE" to "60,100,160"
+      set the backgroundColor of graphic "Mode_POWERS" to kPanel
+   else
+      set the backgroundColor of graphic "Mode_SCENE" to kPanel
+      set the backgroundColor of graphic "Mode_POWERS" to "60,100,160"
+   end if
+end Ed.ShowMode
+
+-- the poses, the scenes and the scenes' own powers: the shipped ones, then the user's
+command Ed.SceneFiles
+   local tFolder, tF, tName, tText
+   put Ed.Folder() & "/scenes/user" into sSceneFolder
+   if sUserFolder ends with "/Powers" then put char 1 to -7 of sUserFolder & "Scenes" into sSceneFolder
+   repeat for each item tFolder in Ed.Folder() & "/scenes" & comma & sSceneFolder
+      if there is not a folder tFolder then next repeat
+      if there is a file (tFolder & "/poses.txt") then Act.LoadPoses Ed.SceneFile(tFolder & "/poses.txt")
+      repeat for each line tF in files(tFolder)
+         put tFolder & "/" & tF into tName
+         if tF ends with ".power.txt" then
+            put Ed.SceneFile(tName) into tText
+            put tText into sScenePowers[Ed.PowerNameIn(tText)]
+         end if
+         if tF ends with ".scene.txt" then
+            put Ed.SceneFile(tName) into tText
+            put char 1 to -11 of tF into tName
+            replace "_" with space in tName
+            put tText into sSceneText[tName]
+         end if
+      end repeat
+   end repeat
+end Ed.SceneFiles
+
+-- the scenes' own powers are there only while the SCENE tab is: in the POWERS list they would
+-- move the number keys along. A power of that name that is there already stays as it is
+command Ed.ScenePowers pIn
+   local tName
+   if pIn is true then
+      repeat for each key tName in sScenePowers
+         if not Power.Exists(tName) then
+            get Power.LoadText(sScenePowers[tName])
+            put tName & cr after sScenePowersIn
+         end if
+      end repeat
+   else
+      repeat for each line tName in sScenePowersIn
+         if tName is not empty then Power.Delete tName
+      end repeat
+      put empty into sScenePowersIn
+   end if
+end Ed.ScenePowers
+
+function Ed.SceneFile pPath
+   local tText
+   put textDecode(URL ("binfile:" & pPath), "UTF-8") into tText
+   replace crlf with cr in tText
+   return tText
+end Ed.SceneFile
+
+function Ed.PowerNameIn pText
+   local tL
+   set the itemDel to tab
+   repeat for each line tL in pText
+      if item 1 of tL is "name" then return item 2 of tL
+   end repeat
+   return empty
+end Ed.PowerNameIn
+
+command Ed.BuildScene
+   local tG, tF, tB, tY, i, tC
+   create group "SceneUI"
+   put it into tG
+   set the showBorder of tG to false
+   set the margins of tG to 0
+   -- left: the scenes and the poses
+   put Ed.Make("field", "Sc_List", "8,50,228,200", "SceneUI") into tF
+   Ed.SceneListLook tF
+   get Ed.Button("Sc_New", "New", "8,206,78,228", "SceneUI")
+   get Ed.Button("Sc_Save", "Save", "82,206,152,228", "SceneUI")
+   get Ed.Button("Sc_Revert", "Revert", "156,206,228,228", "SceneUI")
+   get Ed.Label("Sc_PosesHead", "POSES (click one, move its sliders)", "8,240,228,258", "SceneUI", kAccent)
+   put Ed.Make("field", "Sc_Poses", "8,260,228,550", "SceneUI") into tF
+   Ed.SceneListLook tF
+   get Ed.Button("Sc_PoseNew", "New pose", "8,556,110,578", "SceneUI")
+   get Ed.Button("Sc_PoseSave", "Save poses", "114,556,228,578", "SceneUI")
+   -- under the stage: play, time, the cue sheet
+   put kStageT + kStageH + 6 into tC
+   get Ed.Button("Sc_Play", "PLAY (Space)", kStageL & comma & tC & comma & (kStageL + 96) & comma & (tC + 22), "SceneUI")
+   get Ed.Button("Sc_Loop", "LOOP: off", (kStageL + 100) & comma & tC & comma & (kStageL + 180) & comma & (tC + 22), "SceneUI")
+   get Ed.Button("Sc_Start", "TO THE START", (kStageL + 254) & comma & tC & comma & (kStageL + 350) & comma & (tC + 22), "SceneUI")
+   add 26 to tC
+   put Ed.Make("scrollbar", "Sc_Time", kStageL & comma & tC & comma & (kStageL + 530) & comma & (tC + 22), "SceneUI") into tB
+   put Ed.Label("Sc_Clock", "", (kStageL + 534) & comma & (tC + 3) & comma & (kStageL + kStageW) & comma & (tC + 21), "SceneUI", kDim) into tF
+   set the textAlign of tF to "right"
+   add 26 to tC
+   get Ed.Label("Sc_CuesHead", "CUE SHEET:  when | who | does | settings | what", kStageL & comma & (tC + 3) & comma & (kStageL + 500) & comma & (tC + 21), "SceneUI", kAccent)
+   get Ed.Button("Sc_Go", "GO TO THIS LINE", (kStageL + 520) & comma & (tC - 1) & comma & (kStageL + kStageW) & comma & (tC + 20), "SceneUI")
+   put Ed.Make("field", "Sc_Cues", kStageL & comma & (tC + 22) & comma & (kStageL + kStageW) & comma & 670, "SceneUI") into tF
+   set the textFont of tF to "Consolas"
+   set the dontWrap of tF to true
+   set the vScrollbar of tF to true
+   set the hScrollbar of tF to true
+   -- right: one slider an angle, and what a cue can say
+   get Ed.Label("Sc_PoseName", "", "884,30,1192,48", "SceneUI", kAccent)
+   put 52 into tY
+   repeat with i = 1 to 10
+      get Ed.Label("Sc_AL" & i, item i of kAngles, "884," & (tY + 2) & ",986," & (tY + 20), "SceneUI", kText)
+      put Ed.Make("scrollbar", "Sc_A" & i, "988," & tY & ",1140," & (tY + 20), "SceneUI") into tB
+      set the startValue of tB to -180
+      set the endValue of tB to 180
+      get Ed.Label("Sc_AN" & i, "", "1144," & (tY + 2) & ",1192," & (tY + 20), "SceneUI", kText)
+      add 22 to tY
+   end repeat
+   put Ed.Make("field", "Sc_Guide", "884," & (tY + 8) & ",1192,670", "SceneUI") into tF
+   set the lockText of tF to true
+   set the vScrollbar of tF to true
+   set the text of tF to Ed.SceneGuide()
+   set the visible of tG to false
+end Ed.BuildScene
+
+command Ed.SceneListLook pField
+   set the listBehavior of pField to true
+   set the lockText of pField to true
+   set the dontWrap of pField to true
+   set the vScrollbar of pField to true
+   set the hiliteColor of pField to kAccent
+end Ed.SceneListLook
+
+function Ed.SceneGuide
+   local tT
+   put "WHEN" & cr & "3.5  seconds from the start" & cr & "+0.5  after what is above has ended" & cr & "with  together with the line above (with +0.5: a bit later)" & cr & cr into tT
+   put "A FIGURE (two at once: PROMPT,GLAZE)" & cr after tT
+   put "place  x=0 to 640; face=right; color=#FF8040" & cr & "walk  to=300; dur=4; arms=phone" & cr & "slide  to=280" & cr & "turn  face=left" & cr & "pose  pose=kneel; dur=0.5; ease=over" & cr after tT
+   put "leap  to=130; height=150; spin=-360; pose=dragon; land=crouch" & cr & "bounce  low=guard_low; rate=1.9; dur=5" & cr & "say  text=hello; dur=1.5" & cr & cr after tT
+   put "A THING (any name)" & cr & "hold  by=PROMPT; hand=back; color=#80F0FF" & cr & "fall  to=330; dur=0.9" & cr & "take  by=GLAZE" & cr & cr after tT
+   put "THE STAGE" & cr & "title  text=ROUND ONE" & cr & "fx  power=fire burst; at=middle; up=80; to=GLAZE" & cr & "wait  dur=1" & cr & cr after tT
+   put "ease: smooth, linear, in, out, over, bounce" after tT
+   return tT
+end Ed.SceneGuide
+
+-- to the SCENE tab (true) or back to the powers (false)
+command Ed.SceneMode pOn
+   local tI, tName, tId
+   if (pOn is true) = (sSceneOn is true) then exit Ed.SceneMode
+   lock screen
+   Emit.Clear
+   if pOn is true then
+      put true into sSceneOn
+      Ed.ScenePowers true
+      put empty into sCastAt
+      put empty into sHeld
+      put false into sSpaceDown
+      -- everything that belongs to the powers goes away, and is remembered
+      put empty into sSceneAway
+      repeat with tI = 1 to the number of controls of this card
+         put the short name of control tI of this card into tName
+         put the long owner of control tI of this card into tId
+         if word 1 of tId is "group" then next repeat
+         if not the visible of control tI of this card then next repeat
+         if tName begins with "Menu" or tName begins with "Mode_" or tName is among the items of "Banner,Stage,Status,Help,PauseNote,Btn_Step,SlowLabel,Slow,Console,SceneUI" then next repeat
+         put the id of control tI of this card & cr after sSceneAway
+      end repeat
+      repeat for each line tI in sSceneAway
+         set the visible of control id tI of this card to false
+      end repeat
+      set the visible of group "SceneUI" to true
+      Emit.ClearTargets
+      Act.Begin "Stage", kStageL, sFloorY, "CasterFig,DummyFig,CasterName,DummyName,Post1,Post2,Post3"
+      set the text of field "Sc_List" to Ed.SceneNames()
+      set the text of field "Sc_Poses" to Act.Poses()
+      if sScene is empty then
+         if sSceneText["meet cute"] is not empty then
+            Ed.SceneOpen "meet cute"
+         else
+            Ed.SceneOpen line 1 of Ed.SceneNames()
+         end if
+      else
+         Ed.SceneOpen sScene
+      end if
+      if sScenePose is empty then put "guard" into sScenePose
+      Ed.ScenePoseShow
+   else
+      Ed.SceneRead
+      Act.End
+      put false into sSceneOn
+      Ed.ScenePowers false
+      set the visible of group "SceneUI" to false
+      repeat for each line tI in sSceneAway
+         if tI is not empty then set the visible of control id tI of this card to true
+      end repeat
+      put empty into sSceneAway
+      Ed.PlacePosts
+      Ed.ShowTab sTab
+      Ed.Status "The powers again. Space fires" && sPower & "."
+   end if
+   Ed.ShowMode
+   unlock screen
+end Ed.SceneMode
+
+function Ed.SceneNames
+   local tN
+   put the keys of sSceneText into tN
+   sort lines of tN
+   return tN
+end Ed.SceneNames
+
+command Ed.SceneOpen pName
+   if sSceneText[pName] is empty then exit Ed.SceneOpen
+   put pName into sScene
+   put sSceneText[pName] into sSceneShown
+   set the text of field "Sc_Cues" to sSceneShown
+   set the wholeMatches to true
+   set the hilitedLine of field "Sc_List" to lineOffset(pName, the text of field "Sc_List")
+   set the wholeMatches to false
+   Act.Stop
+   Emit.Clear
+   Act.Load sSceneText[pName], kStageW
+   Act.Seek 0
+   put empty into sSceneLine
+   Ed.SceneClock
+   Ed.SceneSays pName & ": Space plays it."
+end Ed.SceneOpen
+
+-- the status line: what is wrong with the sheet, else pText
+command Ed.SceneSays pText
+   if Act.Errors() is empty then
+      Ed.Status pText
+   else
+      Ed.Status "In the cue sheet," && line 1 of Act.Errors()
+   end if
+end Ed.SceneSays
+
+-- the typed sheet becomes the scene (only when it was changed); the time stays
+command Ed.SceneRead
+   local tText, tT
+   put the text of field "Sc_Cues" into tText
+   if tText is sSceneShown then exit Ed.SceneRead
+   put tText into sSceneShown
+   put tText into sSceneText[sScene]
+   put Act.Now() into tT
+   Act.Load tText, kStageW
+   Act.Seek tT
+   Ed.SceneSays "The cue sheet is read. Save keeps it."
+end Ed.SceneRead
+
+command Ed.ScenePlay
+   Ed.SceneRead
+   if Act.Playing() then
+      Act.Stop
+      Ed.Status "Stopped. Space goes on."
+   else
+      if Act.Now() >= Act.Length() then Emit.Clear
+      Ed.ScenePowers true
+      Act.Play
+      if Act.Errors() is not empty then Ed.SceneSays empty
+   end if
+end Ed.ScenePlay
+
+command Ed.SceneFrame pDT
+   Act.Frame pDT
+   Emit.Step pDT
+   get Emit.Hits()
+   Draw.Frame
+   if Act.Playing() then Ed.SceneClock
+   if Act.Playing() is (the label of button "Sc_Play" is "PLAY (Space)") then
+      if Act.Playing() then
+         set the label of button "Sc_Play" to "STOP (Space)"
+      else
+         set the label of button "Sc_Play" to "PLAY (Space)"
+      end if
+   end if
+end Ed.SceneFrame
+
+-- the slider, the clock, and the note of the cue that is on
+command Ed.SceneClock
+   local tCue, tNote
+   -- a slider moved by a script says scrollbarDrag too, as if a hand did it: not here
+   lock messages
+   if Act.Length() > 0 then set the thumbPosition of scrollbar "Sc_Time" to round(Act.Now() / Act.Length() * 1000)
+   unlock messages
+   set the text of field "Sc_Clock" to format("%.1f", Act.Now()) && "/" && format("%.1f", Act.Length()) && "s"
+   put Act.CueAt(Act.Now()) into tCue
+   set the itemDel to tab
+   if item 1 of tCue is sSceneLine then exit Ed.SceneClock
+   put item 1 of tCue into sSceneLine
+   put item 2 of tCue into tNote
+   if tNote is not empty and Act.Errors() is empty then Ed.Status "line" && sSceneLine & ":" && tNote
+end Ed.SceneClock
+
+command Ed.SceneClick pName, pTarget
+   local tL, tT
+   switch pName
+      case "Sc_Play"
+         Ed.ScenePlay
+         break
+      case "Sc_Loop"
+         Ed.ToggleLoop
+         break
+      case "Sc_Start"
+         Act.Stop
+         Emit.Clear
+         Act.Seek 0
+         Ed.SceneClock
+         break
+      case "Sc_Go"
+         Ed.SceneRead
+         put word 2 of the selectedLine of field "Sc_Cues" into tL
+         put Act.LineTime(tL) into tT
+         if tT is empty then
+            Ed.Status "Click a line of the cue sheet first."
+         else
+            Act.Stop
+            Emit.Clear
+            Act.Seek tT
+            Ed.SceneClock
+         end if
+         break
+      case "Sc_List"
+         Ed.SceneRead
+         Ed.SceneOpen the selectedText of pTarget
+         break
+      case "Sc_New"
+         Ed.SceneNew
+         break
+      case "Sc_Save"
+         Ed.SceneSave
+         break
+      case "Sc_Revert"
+         Ed.SceneRevert
+         break
+      case "Sc_Poses"
+         if the selectedText of pTarget is empty then break
+         put the selectedText of pTarget into sScenePose
+         Act.Stop
+         Ed.ScenePoseShow
+         Act.Preview Act.Pose(sScenePose)
+         Ed.Status "The first figure shows" && sScenePose & ". Move its sliders; PLAY goes back to the scene."
+         break
+      case "Sc_PoseNew"
+         Ed.ScenePoseNew
+         break
+      case "Sc_PoseSave"
+         Ed.SceneWrite sSceneFolder & "/poses.txt", Act.PosesText()
+         break
+   end switch
+end Ed.SceneClick
+
+command Ed.SceneDrag pName, pPos
+   local i, tA, tT
+   if pName is "Sc_Time" then
+      Act.Stop
+      Emit.Clear
+      Act.Seek pPos / 1000 * Act.Length()
+      Ed.SceneClock
+      exit Ed.SceneDrag
+   end if
+   if not (pName begins with "Sc_A") then exit Ed.SceneDrag
+   put char 5 to -1 of pName into i
+   put Act.Pose(sScenePose) into tA
+   put round(pPos) into item i of tA
+   Act.SetPose sScenePose, tA
+   set the text of field ("Sc_AN" & i) to round(pPos)
+   -- the scene uses the new pose at once
+   put Act.Now() into tT
+   Act.Stop
+   Act.Load sSceneText[sScene], kStageW
+   Act.Seek tT
+   Act.Preview tA
+end Ed.SceneDrag
+
+command Ed.ScenePoseShow
+   local i, tA
+   put Act.Pose(sScenePose) into tA
+   set the text of field "Sc_PoseName" to "POSE:" && sScenePose
+   lock messages
+   repeat with i = 1 to 10
+      set the thumbPosition of scrollbar ("Sc_A" & i) to item i of tA
+      set the text of field ("Sc_AN" & i) to round(item i of tA)
+   end repeat
+   unlock messages
+   set the wholeMatches to true
+   set the hilitedLine of field "Sc_Poses" to lineOffset(sScenePose, the text of field "Sc_Poses")
+   set the wholeMatches to false
+end Ed.ScenePoseShow
+
+command Ed.ScenePoseNew
+   local tName
+   ask "Name of the new pose (it starts as" && sScenePose & "):" with "my_pose"
+   put Ed.CleanName(it) into tName
+   if tName is empty then exit Ed.ScenePoseNew
+   replace space with "_" in tName
+   if Act.HasPose(tName) then
+      answer "There is already a pose called" && tName & "."
+      exit Ed.ScenePoseNew
+   end if
+   Act.SetPose tName, Act.Pose(sScenePose)
+   put tName into sScenePose
+   set the text of field "Sc_Poses" to Act.Poses()
+   Ed.ScenePoseShow
+   Act.Stop
+   Act.Preview Act.Pose(tName)
+end Ed.ScenePoseNew
+
+command Ed.SceneNew
+   local tName, tText
+   Ed.SceneRead
+   ask "Name of the new scene:" with "my scene"
+   put Ed.CleanName(it) into tName
+   if tName is empty then exit Ed.SceneNew
+   replace "_" with space in tName
+   if sSceneText[tName] is not empty then
+      answer "There is already a scene called" && tName & "."
+      exit Ed.SceneNew
+   end if
+   put "# SCENE " && tName & cr into tText
+   put "when | who    | does  | settings              | what" & cr after tText
+   put "0    | PROMPT | place | x=60; face=right      | they come in" & cr after tText
+   put "with | GLAZE  | place | x=580; face=left      |" & cr after tText
+   put "with | PROMPT | walk  | to=270                |" & cr after tText
+   put "with | GLAZE  | walk  | to=370                |" & cr after tText
+   put "+0.2 | PROMPT | say   | text=hello!; dur=1.5  |" & cr after tText
+   put tText into sSceneText[tName]
+   set the text of field "Sc_List" to Ed.SceneNames()
+   Ed.SceneOpen tName
+end Ed.SceneNew
+
+function Ed.SceneFileName pName
+   replace space with "_" in pName
+   return pName & ".scene.txt"
+end Ed.SceneFileName
+
+command Ed.SceneSave
+   Ed.SceneRead
+   Ed.SceneWrite sSceneFolder & "/" & Ed.SceneFileName(sScene), sSceneText[sScene]
+end Ed.SceneSave
+
+command Ed.SceneWrite pPath, pText
+   if there is not a folder sSceneFolder then create folder sSceneFolder
+   put textEncode(pText, "UTF-8") into URL ("binfile:" & pPath)
+   if the result is empty then
+      Ed.Status "Saved to" && pPath
+   else
+      Ed.Status "Could not save:" && the result
+   end if
+end Ed.SceneWrite
+
+command Ed.SceneRevert
+   local tFile
+   put sSceneFolder & "/" & Ed.SceneFileName(sScene) into tFile
+   if there is not a file tFile then put Ed.Folder() & "/scenes/" & Ed.SceneFileName(sScene) into tFile
+   if there is not a file tFile then
+      Ed.Status "No file for" && sScene && "yet."
+      exit Ed.SceneRevert
+   end if
+   put Ed.SceneFile(tFile) into sSceneText[sScene]
+   Ed.SceneOpen sScene
+   Ed.Status "Read back from" && tFile
+end Ed.SceneRevert
+
 -------------------------------------------------------------------- the AI port (LIB_MCP): off until the user turns it on
 
 function Ed.PortOn
@@ -1394,6 +1909,14 @@ on mouseUp pButton
       Ed.Menu char 6 to -1 of tName
       exit mouseUp
    end if
+   if tName begins with "Mode_" then
+      Ed.SceneMode (tName is "Mode_SCENE")
+      exit mouseUp
+   end if
+   if tName begins with "Sc_" then
+      Ed.SceneClick tName, the long id of the target
+      exit mouseUp
+   end if
    if tName begins with "TabBtn_" then
       Ed.ShowTab char 8 to -1 of tName
       exit mouseUp
@@ -1439,7 +1962,7 @@ on mouseUp pButton
          Ed.ToggleLoop
          break
       case "Btn_Step"
-         put true into sStepOnce
+         Ed.StepOnce
          break
       case "Btn_Clear"
          Emit.Clear
@@ -1508,6 +2031,10 @@ on scrollbarDrag pPos
       put pPos / 100 into sSlow
       exit scrollbarDrag
    end if
+   if tName begins with "Sc_" then
+      Ed.SceneDrag tName, pPos
+      exit scrollbarDrag
+   end if
    if tName is "Distance" then
       put pPos into sDistance
       put sCasterX + sDistance into sDummyHome
@@ -1538,7 +2065,7 @@ on enterInField
 end enterInField
 
 on closeField
-   get Ed.FieldDone()
+   get Ed.FieldDone("left")
    pass closeField
 end closeField
 
@@ -1546,6 +2073,11 @@ end closeField
 function Ed.FieldDone
    local tName, tKey, tL, tN
    put the short name of the target into tName
+   if tName is "Sc_Cues" then
+      -- Return makes a new line here; the sheet is read when the field is left, or by PLAY
+      if param(1) is "left" then Ed.SceneRead
+      return false
+   end if
    if tName is "CostTable" then
       set the itemDel to tab
       repeat for each line tL in the text of the target

@@ -52,6 +52,7 @@ power, H shows the keys. Its About card says the rest.
 |---|---|
 | `energy_editor.livecodescript` | the editor stack |
 | `livecode/lib_emitters.livecodescript` | the library: math (`Emit.*`, `Sphere.*`, `Fig.*`), data (`Power.*`), effects (`Emit.Fire/Step/Hits`), drawing (`Draw.*`) |
+| `livecode/lib_scene.livecodescript`, `scenes/` | the SCENE tab: figures act out a cue sheet, with poses as numbers (`scenes/README.md`) |
 | `powers/params.tsv` | every parameter: tab, kind, limits, default, label (the editor's rows come from it) |
 | `powers/elements.txt`, `powers/forms.txt` | the defaults of the 7 elements and 9 forms |
 | `powers/console_words.txt` | the calls the console offers, with their meaning (also for an AI) |

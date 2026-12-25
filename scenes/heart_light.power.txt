@@ -1,0 +1,25 @@
+power	1
+name	heart light
+element	photon
+form	bit
+seed	214
+afterburn	none
+burstDots	4
+colorCore	#FFD0E4
+colorEdge	#FF70B0
+colorGlow	#FF70B0
+cost	0
+dotLife	0.7
+dotSpeed	25
+glowWidth	12
+knockback	0
+life	2.6
+radius	6
+rate	5
+shake	0
+solid	octa
+speed	40
+sphere	platonic
+spinY	180
+splat	0
+trail	0
