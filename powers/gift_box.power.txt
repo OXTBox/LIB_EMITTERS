@@ -1,0 +1,34 @@
+power	1
+name	gift box
+element	photon
+form	ball
+seed	1225
+afterburn	none
+branchChance	0
+burstDots	20
+charge	0
+colorCore	#FFD040
+colorEdge	#40E070
+colorGlow	#FF4050
+coreWidth	3
+cost	0
+distort	0
+dotLife	0.7
+dotSpeed	50
+flash	0
+flicker	0
+gravity	330
+knockback	0
+life	4
+onHit	gift opens
+radius	22
+rate	25
+shake	0
+smooth	1
+solid	cube
+speed	260
+sphere	platonic
+spinX	40
+spinY	150
+splat	0
+trail	0

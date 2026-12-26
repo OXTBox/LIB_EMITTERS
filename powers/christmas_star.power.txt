@@ -1,0 +1,36 @@
+power	1
+name	christmas star
+element	photon
+form	ball
+seed	1210
+afterburn	none
+branchChance	0
+burstDots	0
+charge	0
+colorCore	#FFFFE8
+colorEdge	#FFD040
+colorGlow	#FFD040
+coreWidth	3
+cost	0
+distort	0
+dotLife	1.1
+dotSpeed	60
+flash	0
+flicker	0
+glowWidth	22
+knockback	0
+life	3.2
+onEnd	star opens
+perspective	0.4
+pulse	0.15
+radius	26
+rate	40
+shake	0
+smooth	1
+solid	octa
+speed	75
+sphere	platonic
+spinY	70
+splat	0
+tilt	10
+trail	16

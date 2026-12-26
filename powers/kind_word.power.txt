@@ -1,0 +1,33 @@
+power	1
+name	kind word
+element	photon
+form	bit
+seed	1207
+afterburn	none
+branchChance	0
+burstDots	8
+colorCore	#FFE0F0
+colorEdge	#FF70B0
+colorGlow	#FF70B0
+cost	0
+distort	0
+dotLife	0.6
+dotSpeed	25
+flash	0
+flicker	0
+glowWidth	10
+homing	1
+knockback	0
+life	5
+onHit	soft puff
+radius	8
+rate	14
+shake	0
+smooth	1
+solid	octa
+speed	170
+sphere	platonic
+spinY	240
+splat	0
+trail	9
+wander	0.2

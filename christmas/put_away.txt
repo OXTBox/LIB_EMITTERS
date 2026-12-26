@@ -1,5 +1,5 @@
 -- PUT AWAY: takes the powers of the twelve Christmas scripts out of the list again.
--- Files are not touched: one that you saved comes back when the editor starts.
+-- Files are not touched: they are all back when the editor starts again.
 Power.Delete "big hug"
 Power.Delete "candle light"
 Power.Delete "carol gold"

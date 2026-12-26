@@ -1,7 +1,7 @@
 # LIB_EMITTERS: next
 
-25 Dec 2026: the SCENE tab (scenes/README.md) and the Christmas scenes (christmas/README.md) are in. Next for them: the next
-download (0.9.1 does not have the tab), the fight after ROUND ONE of Meet cute, a second scene, and the owner's word on the leap.
+25 Dec 2026: the SCENE tab (scenes/README.md) and the Christmas scenes (christmas/README.md) are in. Download 0.9.3 has them, with the 22 Christmas powers and
+green lightning ball in the list. Next for them: the fight after ROUND ONE of Meet cute, a second scene, and the owner's word on the leap.
 
 22 Nov 2026 (night), Opus, with the owner's go: "tested it, it's great, get going".
 Branches: LIB_EMITTERS `emitters-1`, LIB_POWERBAR `powerbar-1`, LIB_UNICODE `emitter-glyphs`,

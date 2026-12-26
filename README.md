@@ -56,7 +56,7 @@ power, H shows the keys. Its About card says the rest.
 | `powers/params.tsv` | every parameter: tab, kind, limits, default, label (the editor's rows come from it) |
 | `powers/elements.txt`, `powers/forms.txt` | the defaults of the 7 elements and 9 forms |
 | `powers/console_words.txt` | the calls the console offers, with their meaning (also for an AI) |
-| `powers/*.power.txt` | the 17 shipped powers (the user's own go to Documents/Data/Emitters/Powers) |
+| `powers/*.power.txt` | the 40 shipped powers: 18 to fight with, and the 22 gentle ones of the Christmas scenes (the user's own go to Documents/Data/Emitters/Powers) |
 | `tests/run_tests.py` | tests without LiveCode: the library runs in xtalk_py's interpreter |
 
 ## Status (22 Nov 2026, night)
